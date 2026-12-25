@@ -1,0 +1,19 @@
+# Render blueprint: one free web service running agent_server.py.
+# The secrets (ANTHROPIC_API_KEY, DASHBOARD_PASSWORD) are entered in the Render dashboard, never here.
+services:
+  - type: web
+    name: arcelik-cover-monitor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python agent_server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DASHBOARD_USER
+        sync: false
+      - key: DASHBOARD_PASSWORD
+        sync: false

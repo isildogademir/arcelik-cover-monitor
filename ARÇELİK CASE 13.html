@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spare-Parts Cover Monitor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: header + page tabs, one filter row that scopes every page, then summary (KPIs) before detail (charts, matrix, table). */
+:root {
+  --bg: #f3f3f2; --surface: #ffffff; --surface-2: #f7f7f6; --ink: #1d1d1b; --ink-2: #474745; --muted: #6e6e6b;
+  --line: #e0e0de; --grid: #ebebea; --axis: #c6c6c3; --focus: #e30613;
+  --brand: #e30613; --hd-bg: #2b2b2a; --hd-ink: #ffffff; --hd-ink-2: #c9c9c6; --hd-line: #474745; --hd-hover: #3a3a39;
+  --accent: #2a78d6; --accent-ink: #1c5cab; --accent-bg: #e6f0fc;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #8a5cd6; --s-muted: #b9c0ca;
+  --crit: #d03b3b; --crit-bg: #fbe6e5; --crit-ink: #a32424;
+  --warn: #fab219; --warn-bg: #fdf0d3; --warn-ink: #7a5200;
+  --good: #0ca30c; --good-bg: #e2f3e2; --good-ink: #006300;
+  --over-bg: #e4eefb; --over-ink: #1c5cab;
+  --q0: #f1f5fa; --q1: #cde2fb; --q2: #9ec5f4; --q3: #6da7ec; --q4: #3987e5; --q5: #256abf; --q6: #184f95;
+  --qt-lo: #131820; --qt-hi: #ffffff;
+  --tip-bg: #1d1d1b; --tip-ink: #f3f5f7; --tip-muted: #aab2be;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121211; --surface: #1c1c1b; --surface-2: #232322; --ink: #f0f0ef; --ink-2: #c8c8c5; --muted: #979793;
+    --line: #30302e; --grid: #292928; --axis: #42423f; --focus: #ff4d55;
+    --brand: #ff3b45; --hd-bg: #0b0b0a; --hd-ink: #ffffff; --hd-ink-2: #b5b5b1; --hd-line: #2c2c2a; --hd-hover: #1f1f1e;
+    --accent: #3987e5; --accent-ink: #86b6ef; --accent-bg: #172a42;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #a283e6; --s-muted: #4a5059;
+    --crit-bg: #3b1d1d; --crit-ink: #ff9d9d; --warn-bg: #3a2d10; --warn-ink: #f6c85c;
+    --good-bg: #15301a; --good-ink: #63d463; --over-bg: #172a42; --over-ink: #8fbaf0;
+    --q0: #1d232b; --q1: #173556; --q2: #184f95; --q3: #256abf; --q4: #3987e5; --q5: #6da7ec; --q6: #9ec5f4;
+    --qt-lo: #eef0f2; --qt-hi: #0d1117;
+    --tip-bg: #f0f0ef; --tip-ink: #1d1d1b; --tip-muted: #59616d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121211; --surface: #1c1c1b; --surface-2: #232322; --ink: #f0f0ef; --ink-2: #c8c8c5; --muted: #979793;
+  --line: #30302e; --grid: #292928; --axis: #42423f; --focus: #ff4d55;
+  --brand: #ff3b45; --hd-bg: #0b0b0a; --hd-ink: #ffffff; --hd-ink-2: #b5b5b1; --hd-line: #2c2c2a; --hd-hover: #1f1f1e;
+  --accent: #3987e5; --accent-ink: #86b6ef; --accent-bg: #172a42;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #a283e6; --s-muted: #4a5059;
+  --crit-bg: #3b1d1d; --crit-ink: #ff9d9d; --warn-bg: #3a2d10; --warn-ink: #f6c85c;
+  --good-bg: #15301a; --good-ink: #63d463; --over-bg: #172a42; --over-ink: #8fbaf0;
+  --q0: #1d232b; --q1: #173556; --q2: #184f95; --q3: #256abf; --q4: #3987e5; --q5: #6da7ec; --q6: #9ec5f4;
+  --qt-lo: #eef0f2; --qt-hi: #0d1117;
+  --tip-bg: #f0f0ef; --tip-ink: #1d1d1b; --tip-muted: #59616d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.45; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.mono { font-family: var(--mono); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* header */
+header.top { background: var(--hd-bg); color: var(--hd-ink); border-top: 4px solid var(--brand); }
+.top-inner { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-block: 18px 0; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0 0 2px; padding-left: 12px; border-left: 4px solid var(--brand); font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+.snap { font-size: 12px; color: var(--ink-2); display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 4px; }
+.snap { color: var(--hd-ink-2); }
+.snap span { background: var(--hd-hover); border: 1px solid var(--hd-line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+nav.tabs { display: flex; gap: 2px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs a { display: block; padding: 10px 14px 11px; color: var(--hd-ink-2); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+nav.tabs a:hover { color: var(--hd-ink); background: var(--hd-hover); }
+nav.tabs a[aria-current="page"] { color: var(--hd-ink); border-bottom: 3px solid var(--brand); padding-bottom: 10px; font-weight: 600; }
+header.top :focus-visible { outline-color: var(--hd-ink); }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; padding-block: 16px 4px; }
+.f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.f label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.f select { min-width: 120px; max-width: 100%; height: 34px; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.f select:hover { border-color: var(--axis); }
+.btn { height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); cursor: pointer; font-weight: 500; }
+.btn:hover { background: var(--surface-2); border-color: var(--axis); }
+.scope { font-size: 12px; color: var(--muted); padding-block: 2px 0; }
+
+/* page */
+main { padding-block: 10px 40px; }
+.page[hidden] { display: none !important; }
+.read { display: flex; gap: 10px; align-items: baseline; margin: 10px 0 16px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: 13px; color: var(--ink-2); }
+.read b { color: var(--ink); white-space: nowrap; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.span-12 { grid-column: span 12; } .span-7 { grid-column: span 7; } .span-6 { grid-column: span 6; } .span-5 { grid-column: span 5; } .span-4 { grid-column: span 4; } .span-8 { grid-column: span 8; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 12px; min-width: 0; }
+.card h2 { margin: 0; font-size: 15px; font-weight: 600; text-wrap: balance; }
+.card .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.card-head { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.legend i.ln { height: 2px; width: 14px; border-radius: 1px; vertical-align: 3px; }
+.legend i.dash { height: 0; width: 14px; border-top: 2px dashed var(--crit); background: none !important; vertical-align: 3px; }
+.chart { width: 100%; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.how { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
+
+/* KPI cards */
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kpi.alert { border-color: color-mix(in srgb, var(--crit) 45%, var(--line)); box-shadow: inset 3px 0 0 var(--crit); }
+.kpi .lab { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.kpi .val { font-size: 26px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; margin-top: 2px; }
+.kpi .val small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.kpi .delta { font-size: 12px; color: var(--ink-2); }
+.kpi .delta.bad { color: var(--crit-ink); font-weight: 600; }
+.kpi .def { font-size: 11px; color: var(--muted); margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--line); }
+
+/* svg marks */
+.gl { stroke: var(--grid); stroke-width: 1; }
+.base { stroke: var(--axis); stroke-width: 1; }
+.tk { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.tk.mono { font-family: var(--mono); font-size: 10.5px; }
+.lbl { fill: var(--ink-2); font-size: 11px; font-family: var(--font); }
+.lbl.strong { fill: var(--ink); font-weight: 600; }
+.lbl.crit { fill: var(--crit-ink); font-weight: 600; }
+.f-s1 { fill: var(--s1); } .f-s2 { fill: var(--s2); } .f-s3 { fill: var(--s3); } .f-muted { fill: var(--s-muted); } .f-crit { fill: var(--crit); } .f-warn { fill: var(--warn); }
+.l-s1 { stroke: var(--s1); } .l-s2 { stroke: var(--s2); } .l-s3 { stroke: var(--s3); }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.area { fill: var(--s1); opacity: .12; }
+.dot { stroke: var(--surface); stroke-width: 2; }
+.thr { stroke: var(--crit); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.thr.warn { stroke: var(--warn); }
+.thr-l { fill: var(--crit-ink); font-size: 11px; font-weight: 600; }
+.thr-l.warn { fill: var(--warn-ink); }
+.mk { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 2 3; }
+.mk-l { fill: var(--ink-2); font-size: 11px; }
+.cross { stroke: var(--ink-2); stroke-width: 1; }
+.hit { fill: transparent; cursor: crosshair; }
+.bar-hit { fill: transparent; }
+[data-tip] { cursor: default; }
+.clickable { cursor: pointer; }
+g.row:hover .bar-hover, g.col:hover .bar-hover { opacity: .85; }
+g.row:focus-visible, g.col:focus-visible { outline: none; }
+g.row:focus-visible .bar-hit, g.col:focus-visible .bar-hit { fill: var(--accent-bg); }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; line-height: 1.5; }
+.chip svg { width: 10px; height: 10px; flex: none; }
+.chip.crit { background: var(--crit-bg); color: var(--crit-ink); } .chip.crit svg { fill: var(--crit); }
+.chip.warn { background: var(--warn-bg); color: var(--warn-ink); } .chip.warn svg { fill: var(--warn); }
+.chip.ok { background: var(--good-bg); color: var(--good-ink); } .chip.ok svg { fill: var(--good); }
+.chip.over { background: var(--over-bg); color: var(--over-ink); } .chip.over svg { fill: var(--over-ink); }
+.chip.none { background: var(--surface-2); color: var(--muted); } .chip.none svg { fill: var(--muted); }
+.chip.up { background: transparent; color: var(--ink-2); border: 1px solid var(--line); } .chip.up svg { fill: var(--s2); }
+
+/* attention list */
+ol.attn { list-style: none; margin: 0; padding: 0; counter-reset: a; }
+ol.attn li { border-top: 1px solid var(--line); }
+ol.attn li:first-child { border-top: 0; }
+ol.attn button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 9px 4px; cursor: pointer; border-radius: 6px; }
+ol.attn button:hover { background: var(--surface-2); }
+ol.attn button:focus-visible { outline: 2px solid var(--focus); }
+.rank { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+.attn .what { min-width: 0; }
+.attn .what b { font-weight: 600; }
+.attn .what div { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attn .right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.attn .cov { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.empty { color: var(--muted); font-size: 13px; padding: 18px 4px; }
+
+/* heat tables */
+.scroll-x { overflow-x: auto; }
+table.heat { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: 12px; }
+table.heat th { font-weight: 600; color: var(--ink-2); font-size: 11.5px; text-align: left; padding: 4px 6px; white-space: nowrap; }
+table.heat thead th { text-align: center; color: var(--muted); }
+table.heat th.rowh { font-weight: 500; }
+table.heat th.rowh .mono { color: var(--muted); font-size: 11px; margin-right: 6px; }
+table.heat th.grp { padding-top: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+table.heat td { text-align: center; padding: 6px 4px; border-radius: 4px; font-family: var(--mono); font-size: 11.5px; font-variant-numeric: tabular-nums; min-width: 44px; }
+table.heat td.tot { background: transparent; color: var(--ink-2); font-weight: 600; text-align: right; }
+.q0 { background: var(--q0); color: var(--qt-lo); } .q1 { background: var(--q1); color: var(--qt-lo); } .q2 { background: var(--q2); color: var(--qt-lo); }
+.q3 { background: var(--q3); color: var(--qt-lo); } .q4 { background: var(--q4); color: var(--qt-hi); } .q5 { background: var(--q5); color: var(--qt-hi); } .q6 { background: var(--q6); color: var(--qt-hi); }
+.scale { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.scale span.sw { display: inline-flex; }
+.scale span.sw i { width: 18px; height: 10px; display: block; }
+table.matrix td { cursor: pointer; }
+table.matrix td:hover { outline: 2px solid var(--ink-2); outline-offset: -1px; }
+table.matrix thead th { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; font-family: var(--mono); font-weight: 500; font-size: 10.5px; height: 84px; padding: 4px 2px; vertical-align: bottom; }
+td.st-crit { background: var(--crit); color: #fff; font-weight: 600; }
+td.st-warn { background: var(--warn); color: #241a00; font-weight: 600; }
+td.st-ok { background: var(--surface-2); color: var(--ink-2); }
+td.st-over { background: var(--over-bg); color: var(--over-ink); }
+td.st-none { background: transparent; color: var(--muted); }
+
+/* table */
+.tbl-tools { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 12.5px; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.seg button .n { font-family: var(--mono); opacity: .75; margin-left: 4px; }
+input[type="search"] { height: 34px; width: min(320px, 100%); padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.tbl-wrap { overflow: auto; max-height: 620px; border: 1px solid var(--line); border-radius: 8px; }
+table.data { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.data th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); text-align: left; font-size: 11.5px; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); padding: 0; white-space: nowrap; }
+table.data th button { all: unset; display: block; padding: 9px 10px; cursor: pointer; }
+table.data th button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+table.data th.r button, table.data td.r { text-align: right; }
+table.data th .arr { color: var(--muted); margin-left: 3px; }
+table.data td { padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.data td.r { font-variant-numeric: tabular-nums; }
+table.data tbody tr { cursor: pointer; }
+table.data tbody tr:hover { background: var(--surface-2); }
+table.data tbody tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tbl-foot { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.pos { color: var(--crit-ink); font-weight: 600; } .neg { color: var(--ink-2); }
+
+/* drawer */
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / .32); z-index: 40; }
+aside.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--surface); border-left: 1px solid var(--line); z-index: 41; overflow-y: auto; padding: calc(16px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) 18px; box-shadow: -12px 0 32px rgb(0 0 0 / .14); }
+.dr-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.dr-head h2 { margin: 2px 0 2px; font-size: 19px; }
+.dr-head .sub { font-size: 13px; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.tile .lab { font-size: 11px; color: var(--muted); font-weight: 600; }
+.tile .val { font-size: 19px; font-weight: 600; }
+.rules { list-style: none; padding: 0; margin: 8px 0 0; font-size: 13px; }
+.rules li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.rules li span:last-child { font-weight: 600; white-space: nowrap; }
+.rules .hitrule { color: var(--crit-ink); }
+.dr-sec { margin-top: 18px; }
+.dr-sec h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+table.mini { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+table.mini th, table.mini td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+table.mini th { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+table.mini td.r, table.mini th.r { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* tooltip */
+#tip { position: fixed; z-index: 60; pointer-events: none; background: var(--tip-bg); color: var(--tip-ink); border-radius: 6px; padding: 7px 10px; font-size: 12px; max-width: 280px; box-shadow: 0 4px 14px rgb(0 0 0 / .2); }
+#tip .tt { font-weight: 600; margin-bottom: 3px; }
+#tip .tr { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+#tip .tr .k { color: var(--tip-muted); display: flex; align-items: center; gap: 6px; }
+#tip .tr .k i { width: 12px; height: 2px; display: inline-block; border-radius: 1px; }
+#tip .tr b { font-variant-numeric: tabular-nums; }
+#tip .tn { color: var(--tip-muted); margin-top: 4px; font-size: 11px; }
+
+details.defs { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 16px; font-size: 13px; color: var(--ink-2); }
+details.defs summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+details.defs dl { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 6px 16px; margin: 10px 0 4px; }
+details.defs dt { font-weight: 600; color: var(--ink); }
+details.defs dd { margin: 0; }
+footer { font-size: 12px; color: var(--muted); padding-block: 4px 28px; }
+
+@media (max-width: 1100px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .span-7, .span-5, .span-6, .span-4, .span-8 { grid-column: span 12; }
+}
+@media (max-width: 620px) {
+  h1 { font-size: 20px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi .val { font-size: 22px; }
+  .f { flex: 1 1 140px; }
+  .f select { min-width: 0; width: 100%; }
+  .read { flex-direction: column; gap: 2px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  details.defs dl { grid-template-columns: 1fr; }
+}
+
+/* ---------- phase 2: ML flags, segments, model ---------- */
+.span-3 { grid-column: span 3; }
+.f-s4 { fill: var(--s4); } .l-s4 { stroke: var(--s4); }
+.hl { fill: none; stroke: var(--ink); stroke-width: 2; }
+.flags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; align-items: center; }
+.fl { display: inline-flex; align-items: center; gap: 3px; }
+.fl i { font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.chip.dis { background: transparent; border: 1px dashed var(--crit-ink); color: var(--crit-ink); }
+.dis { color: var(--crit-ink); font-weight: 600; }
+.tag-ml { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--s3); border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; margin-left: 6px; vertical-align: 2px; }
+.segcard { border-top: 4px solid var(--segc); display: flex; flex-direction: column; gap: 6px; }
+.segcard .kick { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.segcard h2 { margin: 0; font-size: 17px; }
+.segnums { display: flex; gap: 18px; flex-wrap: wrap; }
+.segnums b { display: block; font-size: 22px; font-weight: 600; }
+.segnums span { font-size: 11.5px; color: var(--muted); }
+.segcard .meta { margin: 0; font-size: 12px; color: var(--ink-2); }
+.segcard .act { margin: auto 0 0; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--ink); }
+.segdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--segc); margin-right: 6px; vertical-align: -1px; flex: none; }
+.ml-missing { padding: 18px; color: var(--ink-2); }
+ul.tested { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+ul.tested li { margin: 4px 0; }
+.split2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.dir { font-size: 13px; color: var(--ink-2); margin: 2px 0 10px; }
+.example { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--s3); background: var(--surface-2); border-radius: 4px; font-size: 13px; color: var(--ink-2); }
+.example b { color: var(--ink); }
+@media (max-width: 1100px) { .span-3 { grid-column: span 6; } }
+@media (max-width: 620px) { .span-3 { grid-column: span 12; } .split2 { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) {
+  aside.drawer { animation: slide .18s ease-out; }
+  @keyframes slide { from { transform: translateX(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-inner">
+      <div>
+        <h1>Spare-Parts Cover Monitor</h1>
+      </div>
+      <div class="snap" id="snap"></div>
+    </div>
+    <nav class="tabs" aria-label="Dashboard pages">
+      <a href="#overview" data-page="overview">Overview</a>
+      <a href="#parts" data-page="parts">Parts &amp; appliance age</a>
+      <a href="#depots" data-page="depots">Depot stock &amp; cover</a>
+      <a href="#list" data-page="list">Parts list</a>
+      <a href="#segments" data-page="segments">Segments</a>
+      <a href="#model" data-page="model">Model</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <form class="filters" id="filters" aria-label="Filters" onsubmit="return false">
+    <div class="f"><label for="fFrom">From</label><select id="fFrom"></select></div>
+    <div class="f"><label for="fTo">To</label><select id="fTo"></select></div>
+    <div class="f"><label for="fCountry">Country</label><select id="fCountry"></select></div>
+    <div class="f"><label for="fDepot">Depot</label><select id="fDepot"></select></div>
+    <div class="f"><label for="fCat">Category</label><select id="fCat"></select></div>
+    <div class="f"><label for="fBrand">Brand</label><select id="fBrand"></select></div>
+    <div class="f"><label for="fChannel">Repair channel</label><select id="fChannel"></select></div>
+    <div class="f"><label for="fBasis">Cover basis</label><select id="fBasis"><option value="ml">ML forecast</option><option value="p1">3-month average (phase 1)</option></select></div>
+    <button class="btn" type="button" id="reset">Reset</button>
+  </form>
+  <div class="scope" id="scope"></div>
+</div>
+
+<main class="wrap">
+  <!-- ============ OVERVIEW ============ -->
+  <section class="page" id="page-overview" aria-labelledby="t-overview">
+    <h2 class="sr" id="t-overview" hidden>Overview</h2>
+    <p class="read"><b>How to read this:</b><span>The cards and charts cover the selected period. Cover and flags are measured at the end of the "To" month, and each Δ compares with the previous period of the same length.</span></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="card span-7">
+        <div class="card-head"><div><h2>Parts used per month</h2><p class="sub">Part units fitted in repairs · trend</p></div></div>
+        <div class="chart" id="cUnits"></div>
+        <p class="how">Sum of <span class="mono">quantity</span> on repair lines, by repair month. The dotted line marks 31 Jul 2026, when member states had to apply the EU right-to-repair directive (2024/1799).</p>
+      </div>
+      <div class="card span-5">
+        <div class="card-head"><div><h2>Out-of-warranty share of repairs</h2><p class="sub">% of repairs per month · trend</p></div>
+          <div class="legend"><span><i class="ln" style="background:var(--s1)"></i>Out of warranty, % of all repairs</span><span><i class="ln" style="background:var(--s2)"></i>Independent repairers, % of out-of-warranty</span></div></div>
+        <div class="chart" id="cShare"></div>
+        <p class="how">Out of warranty = appliance aged 2 years or more at repair, using the EU 2-year legal guarantee as the cut-off.</p>
+      </div>
+      <div class="card span-5">
+        <div class="card-head"><div><h2>Parts used by category</h2><p class="sub">Units in the period, split by warranty status · breakdown</p></div>
+          <div class="legend"><span><i style="background:var(--s-muted)"></i>In warranty</span><span><i style="background:var(--s1)"></i>Out of warranty</span></div></div>
+        <div class="chart" id="cCat"></div>
+      </div>
+      <div class="card span-7">
+        <div class="card-head"><div><h2>Depot-parts under 1 month of cover</h2><p class="sub">Count at each month end, phase 1 rule (3-month average) · flag trend</p></div></div>
+        <div class="chart" id="cCritTrend"></div>
+        <p class="how">A depot-part is one part SKU at one depot. It is flagged when month-end stock ÷ average monthly use over the last 3 months is below 1.0.</p>
+      </div>
+      <div class="card span-12">
+        <div class="card-head"><div><h2>Needs attention</h2><p class="sub" id="attnSub">Ranked: stock-outs first, then lowest cover, then demand rising. Select one to open its detail.</p></div></div>
+        <ol class="attn" id="attn"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARTS & AGE ============ -->
+  <section class="page" id="page-parts" hidden>
+    <p class="read"><b>How to read this:</b><span>Stronger blue means more part units fitted on appliances of that age. Switch to "% of part" and read across a row to see when in an appliance's life each part fails.</span></p>
+    <div class="grid">
+      <div class="card span-12">
+        <div class="card-head"><div><h2>Parts used by part and appliance age</h2><p class="sub" id="heatSub">Part units in the period · breakdown</p></div><div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center"><div class="seg" id="heatMode" role="group" aria-label="Heatmap values"><button type="button" data-hm="units" aria-pressed="true">Units</button><button type="button" data-hm="row" aria-pressed="false">% of part</button></div><div class="scale" id="heatScale"></div></div></div>
+        <div class="scroll-x" id="heat"></div>
+      </div>
+      <div class="card span-6">
+        <div class="card-head"><div><h2>Repairs by appliance age</h2><p class="sub">Repairs in the period, by age in whole years</p></div>
+          <div class="legend"><span><i style="background:var(--s-muted)"></i>In warranty (&lt; 2 yrs)</span><span><i style="background:var(--s1)"></i>Out of warranty</span></div></div>
+        <div class="chart" id="cAge"></div>
+      </div>
+      <div class="card span-6">
+        <div class="card-head"><div><h2>Models using the most parts</h2><p class="sub">Top 10 by part units · ranking</p></div></div>
+        <div class="chart" id="cModels"></div>
+        <p class="how">The label after each bar shows the out-of-warranty share of that model's repairs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEPOTS ============ -->
+  <section class="page" id="page-depots" hidden>
+    <p class="read"><b>How to read this:</b><span>Cover is the number of months the stock lasts at recent usage. Red cells are under 1 month, amber cells are 1–2 months and blue cells are over 12 months. Cover uses the basis chosen in the filter row: the ML forecast of next month's use, or the phase 1 3-month average. Brand and channel filters don't apply here because stock is shared across brands.</span></p>
+    <div class="grid">
+      <div class="card span-7">
+        <div class="card-head"><div><h2>Stock vs monthly use by depot</h2><p class="sub" id="depSub">Sorted by cover, lowest first · ranking</p></div>
+          <div class="legend"><span><i style="background:var(--s1)"></i>Stock on hand (units)</span><span><i style="background:var(--s2)"></i><span id="depUseLeg">Avg monthly use (units)</span></span></div></div>
+        <div class="chart" id="cDepots"></div>
+      </div>
+      <div class="card span-5">
+        <div class="card-head"><div><h2>Network cover over time</h2><p class="sub">Months of stock at each month end · trend</p></div>
+          <div class="legend"><span><i class="ln" style="background:var(--s1)"></i>Cover, 3-month average</span><span id="covMlLeg"><i class="ln" style="background:var(--s3)"></i>Cover, ML forecast</span><span><i class="dash"></i>1-month threshold</span></div></div>
+        <div class="chart" id="cCover"></div>
+        <p class="how">Total stock in scope ÷ total average monthly use over the last 3 months (blue). The green points divide the same stock by the ML forecast of next month's use, which exists for Jul – Oct 2026 month ends.</p>
+      </div>
+      <div class="card span-12">
+        <div class="card-head"><div><h2>Cover by depot and part</h2><p class="sub">Months of cover at the end of the period. Select a cell to open the part detail.</p></div>
+          <div class="legend"><span class="chip crit"><svg viewBox="0 0 10 10"><rect width="10" height="10" rx="2"/></svg>Under 1 month</span><span class="chip warn"><svg viewBox="0 0 10 10"><path d="M5 0 10 10H0z"/></svg>1–2 months</span><span class="chip none"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>2–12 months (OK)</span><span class="chip over"><svg viewBox="0 0 10 10"><path d="M0 2h10v2H0zM0 6h10v2H0z"/></svg>Over 12 months</span></div></div>
+        <div class="scroll-x" id="matrix"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LIST ============ -->
+  <section class="page" id="page-list" hidden>
+    <p class="read"><b>How to read this:</b><span>Each row is one part at one depot, measured at the end of the period. "Rule flag" is the phase 1 rule (3-month average), "ML flag" uses the forecast of next month's use with the same thresholds, and "Agree?" marks where they differ. Sort by any column, filter or search, and select a row for its detail.</span></p>
+    <div class="card">
+      <div class="tbl-tools">
+        <div class="seg" id="seg" role="group" aria-label="Filter by flag"></div>
+        <input type="search" id="q" placeholder="Search SKU, part, depot, country…" aria-label="Search parts list">
+      </div>
+      <div class="tbl-wrap"><table class="data" id="tbl"><thead></thead><tbody></tbody></table></div>
+      <div class="tbl-foot" id="tblFoot"></div>
+    </div>
+  </section>
+
+
+  <!-- ============ SEGMENTS (phase 2) ============ -->
+  <section class="page" id="page-segments" hidden>
+    <p class="read"><b>How to read this:</b><span>KMeans groups the 136 depot-parts by their demand pattern over the last 12 months: volume, irregularity, appliance age and trend. Each card is one segment with one stocking action. Country, depot and category filters narrow the table; the clustering itself uses all 136.</span></p>
+    <div class="card ml-missing" id="segMissing" hidden></div>
+    <div id="segWrap">
+      <div class="grid" id="segCards"></div>
+      <div class="grid" style="margin-top:14px">
+        <div class="card span-6">
+          <div class="card-head"><div><h2>Elbow: within-segment spread by k</h2><p class="sub">KMeans inertia for k = 2 to 8 · lower is tighter</p></div></div>
+          <div class="chart" id="cElbow"></div>
+          <p class="how" id="segReason"></p>
+        </div>
+        <div class="card span-6">
+          <div class="card-head"><div><h2>Silhouette by k</h2><p class="sub">How well each depot-part fits its own segment · higher is better</p></div></div>
+          <div class="chart" id="cSil"></div>
+          <p class="how">Features (standardised): log mean monthly units, coefficient of variation, share of zero months, mean appliance age, share of repairs at age 6+, trend (last 3 vs previous 3 months).</p>
+        </div>
+        <div class="card span-12">
+          <div class="card-head"><div><h2>Depot-parts by segment</h2><p class="sub" id="segTblSub">Last 12 months · select a row to open its detail</p></div><div class="seg" id="segPick" role="group" aria-label="Filter by segment"></div></div>
+          <div class="tbl-wrap" style="max-height:520px"><table class="data" id="segTbl"><thead></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODEL (phase 2) ============ -->
+  <section class="page" id="page-model" hidden>
+    <p class="read"><b>How to read this:</b><span>The model predicts each depot-part's units for next month. Everything here is measured on Aug – Oct 2026, held-out months the model never saw while it was built and tuned, against the phase 1 rule (3-month average). Lower error is better. Filters do not apply to this page.</span></p>
+    <div class="card ml-missing" id="modelMissing" hidden></div>
+    <div id="modelWrap">
+      <div class="kpis" id="mKpis"></div>
+      <div class="grid">
+        <div class="card span-5">
+          <div class="card-head"><div><h2>Error on held-out months</h2><p class="sub">Mean absolute error per depot-part, units · lower is better</p></div>
+            <div class="legend"><span><i style="background:var(--s3)"></i>Model</span><span><i style="background:var(--s2)"></i>3-month average (phase 1)</span><span><i style="background:var(--s-muted)"></i>Last month</span></div></div>
+          <div class="chart" id="cMae"></div>
+        </div>
+        <div class="card span-7">
+          <div class="card-head"><div><h2>Actual vs predicted, all depot-parts</h2><p class="sub">Units per month; each prediction made one month ahead · trend</p></div>
+            <div class="legend"><span><i class="ln" style="background:var(--s1)"></i>Actual</span><span><i class="ln" style="background:var(--s3)"></i>Model</span><span><i class="ln" style="background:var(--s2)"></i>3-month average</span></div></div>
+          <div class="chart" id="cTest"></div>
+          <p class="how" id="testHow"></p>
+        </div>
+        <div class="card span-5">
+          <div class="card-head"><div><h2>Top drivers</h2><p class="sub">Permutation importance on the test months: how much MAE rises when a feature is shuffled</p></div></div>
+          <div class="chart" id="cImp"></div>
+        </div>
+        <div class="card span-7">
+          <div class="card-head"><div><h2>Where it goes wrong</h2><p class="sub">Biggest misses on the test months</p></div></div>
+          <p class="dir" id="mDir"></p>
+          <div class="split2"><div><h3 class="sub" style="margin:0 0 4px">Worst depot-part months</h3><div id="mWorst"></div></div><div><h3 class="sub" style="margin:0 0 4px">By part (highest error)</h3><div id="mByPart"></div></div></div>
+        </div>
+        <div class="card span-6">
+          <div class="card-head"><div><h2>Does the ML flag catch more?</h2><p class="sub">Stock at the end of Jul, Aug and Sep 2026 vs what the next month actually used</p></div></div>
+          <div id="mFlags"></div>
+        </div>
+        <div class="card span-6">
+          <div class="card-head"><div><h2>Error by depot and by month</h2><p class="sub">Model vs 3-month average, MAE in units</p></div></div>
+          <div class="split2"><div id="mByDepot"></div><div id="mByMonth"></div></div>
+        </div>
+        <div class="card span-12" id="mBuiltCard">
+          <div class="card-head"><div><h2>Does the model find what was built into the data?</h2><p class="sub">Each relationship generate_data.py builds in, what the raw data shows, and what the model predicts when only that input changes (other inputs kept as they are)</p></div></div>
+          <div id="mBuilt" style="overflow-x:auto"></div>
+        </div>
+        <div class="card span-12">
+          <div class="card-head"><div><h2>How it was tested</h2><p class="sub">Time-based split, no shuffling, test scored once</p></div></div>
+          <ul class="tested" id="mHow"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <details class="defs">
+    <summary>How each number is computed</summary>
+    <dl>
+      <dt>Repairs</dt><dd>Distinct repair jobs (<span class="mono">repair_id</span>) with a repair date in the period. A job can use one or two parts.</dd>
+      <dt>Parts used</dt><dd>Sum of <span class="mono">quantity</span> over repair lines in the period.</dd>
+      <dt>Out-of-warranty share</dt><dd>Repairs on appliances aged 2 years or more ÷ all repairs. Independent share = repairs by independent repairers ÷ out-of-warranty repairs.</dd>
+      <dt>Average appliance age</dt><dd>Mean <span class="mono">appliance_age_years</span> across repairs, in years.</dd>
+      <dt>Avg monthly use</dt><dd>Units issued from the depot in the 3 months up to the "To" month, ÷ 3. If fewer than 3 months of data exist, the months available are used.</dd>
+      <dt>Cover (months)</dt><dd>Closing stock at the end of the "To" month ÷ avg monthly use. Cover is not computed when there was no use in the last 3 months.</dd>
+      <dt>Flags</dt><dd><b>Critical</b>: cover &lt; 1.0 month (<b>stock-out</b> if 0 units). <b>Watch</b>: 1.0 to &lt; 2.0 months. <b>Overstock</b>: &gt; 12 months. <b>Demand up</b>: last 3 months' units ≥ 1.25 × the 3 months before, with at least 6 units in the earlier window.</dd>
+      <dt>Forecast next month (ML)</dt><dd>Units the depot-part is predicted to use in the month after the "To" month, from a gradient-boosting model (<span class="mono">ml_model.py</span>). For To = Jul – Sep 2026 these are held-out test predictions; for To = Oct 2026 it is the final model's Nov 2026 forecast. Other months have no forecast.</dd>
+      <dt>Cover (ML)</dt><dd>Closing stock at the end of the "To" month ÷ forecast next-month use. The <b>Cover basis</b> filter decides whether cards, charts, the matrix and flag counts use this or the phase 1 3-month average.</dd>
+      <dt>ML flag</dt><dd>The phase 1 thresholds applied to ML cover: Critical &lt; 1 month, Watch 1 to &lt; 2, Overstock &gt; 12. <b>Rule ≠ ML</b> marks depot-parts where the two flags differ.</dd>
+      <dt>Segment</dt><dd>KMeans group (k = 4) of the depot-part's last-12-month demand pattern (<span class="mono">ml_segments.py</span>), shown with its stocking action on the Segments page.</dd>
+      <dt>Filter scope</dt><dd>Period, country, depot and category filter everything. Brand and repair channel filter repair-based numbers only, because one depot stock serves every brand.</dd>
+    </dl>
+  </details>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="drTitle"></aside>
+<div id="tip" hidden></div>
+
+<script src="data.js"></script>
+<script src="ml.js"></script>
+<script>
+(() => {
+"use strict";
+const D = window.DASHBOARD_DATA;
+const M = D.months, nM = M.length, DEP = D.depots, PARTS = D.parts, MODELS = D.models, CH = D.channels;
+const nD = DEP.length, nP = PARTS.length;
+const R = D.repairs; // [month, day, depot, model, age10, part, qty, channel, repair]
+const S = new Array(nM * nD * nP);
+for (const s of D.stock) S[(s[1] * nP + s[2]) * nM + s[0]] = s; // [month, depot, part, open, recv, issued, close, backorder]
+const st = (m, d, p) => S[(d * nP + p) * nM + m];
+
+const uniq = a => [...new Set(a)];
+const COUNTRIES = uniq(DEP.map(d => d.country)).sort();
+const CATS = uniq(PARTS.map(p => p.cat));
+const BRANDS = uniq(MODELS.map(m => m.brand)).sort();
+const nf = new Intl.NumberFormat("en-GB");
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const mShort = i => { const [y, m] = M[i].split("-"); return MON[+m - 1] + " " + y.slice(2); };
+const mLong = i => { const [y, m] = M[i].split("-"); return MON[+m - 1] + " " + y; };
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = (v, d = 1) => v == null || isNaN(v) ? "–" : (v * 100).toFixed(d) + "%";
+const f1 = v => v == null || !isFinite(v) ? "–" : v.toFixed(1);
+const fcov = v => v == null || !isFinite(v) ? "–" : ((v >= 0.95 && v < 1.05) || (v >= 1.95 && v < 2.05)) ? v.toFixed(2) : v.toFixed(1);
+const $ = id => document.getElementById(id);
+const mNextLong = i => { const [y, m] = M[i].split("-").map(Number); return MON[m % 12] + " " + (m === 12 ? y + 1 : y); };
+
+/* ---------------- phase 2: model output (ml.js, optional) ---------------- */
+const ML = window.ML_DATA && window.ML_DATA.pred ? window.ML_DATA : null;
+const ML_POS = new Map(ML ? ML.pred.toIdx.map((t, i) => [t, i]) : []);
+const mlUseAt = (d, p, t) => { const i = ML_POS.get(t); if (i == null) return null; const v = ML.pred.predNext[i][d * nP + p]; return v == null ? null : v; };
+const SEGML = window.ML_DATA && window.ML_DATA.segments ? window.ML_DATA.segments : null;
+const SEG_OF = new Map();
+if (SEGML) { const ci = SEGML.cols.indexOf("segment_id"); for (const row of SEGML.rows) SEG_OF.set(row[0] * nP + row[1], row[ci]); }
+const SEG_INFO = new Map(SEGML ? SEGML.summary.map(x => [x.id, x]) : []);
+const SEG_COLOR = ["var(--s-muted)", "var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
+const segLabel = id => id == null || !SEG_INFO.has(id) ? "–" : `<span style="--segc:${SEG_COLOR[id]}"><span class="segdot"></span>${esc(SEG_INFO.get(id).name)}</span>`;
+const ML_RANGE = ML ? `${mLong(ML.pred.toIdx[0])} – ${mLong(ML.pred.toIdx[ML.pred.toIdx.length - 1])}` : "";
+let BASIS = ML ? "ml" : "p1";
+
+/* ---------------- filters ---------------- */
+const el = { from: $("fFrom"), to: $("fTo"), country: $("fCountry"), depot: $("fDepot"), cat: $("fCat"), brand: $("fBrand"), channel: $("fChannel") };
+const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+el.from.innerHTML = M.map((_, i) => opt(i, mLong(i))).join("");
+el.to.innerHTML = el.from.innerHTML;
+el.country.innerHTML = opt("", "All countries") + COUNTRIES.map(c => opt(c, c)).join("");
+el.cat.innerHTML = opt("", "All categories") + CATS.map(c => opt(c, c)).join("");
+el.brand.innerHTML = opt("", "All brands") + BRANDS.map(c => opt(c, c)).join("");
+el.channel.innerHTML = opt("", "All channels") + CH.map((c, i) => opt(i, c)).join("");
+function fillDepots() {
+  const keep = el.depot.value, c = el.country.value;
+  const list = DEP.map((d, i) => [d, i]).filter(([d]) => !c || d.country === c);
+  el.depot.innerHTML = opt("", c ? "All depots in " + c : "All depots") + list.map(([d, i]) => opt(i, d.name + " (" + d.id.slice(0, 2) + ")")).join("");
+  if (list.some(([, i]) => String(i) === keep)) el.depot.value = keep;
+}
+const elBasis = $("fBasis");
+if (!ML) { elBasis.value = "p1"; elBasis.disabled = true; elBasis.title = "Run ml_model.py to create ml.js"; }
+function setDefaults() {
+  elBasis.value = ML ? "ml" : "p1";
+  el.from.value = String(nM - 12); el.to.value = String(nM - 1);
+  el.country.value = ""; fillDepots(); el.depot.value = ""; el.cat.value = ""; el.brand.value = ""; el.channel.value = "";
+}
+setDefaults();
+function getF() {
+  let from = +el.from.value, to = +el.to.value;
+  if (from > to) { [from, to] = [to, from]; el.from.value = from; el.to.value = to; }
+  return { basis: elBasis.value, from, to, country: el.country.value, depot: el.depot.value, cat: el.cat.value, brand: el.brand.value, channel: el.channel.value };
+}
+
+/* ---------------- computation ---------------- */
+function summarize(rows) {
+  const seen = new Map(); let units = 0;
+  for (const r of rows) { units += r[6]; if (!seen.has(r[8])) seen.set(r[8], r); }
+  let oow = 0, age = 0, indep = 0;
+  for (const r of seen.values()) { if (r[4] >= 20) { oow++; if (r[7] === 2) indep++; } age += r[4] / 10; }
+  const n = seen.size;
+  return { repairs: n, units, oow: n ? oow / n : null, age: n ? age / n : null, indep: oow ? indep / oow : null };
+}
+function rowStatus(cover, closing) {
+  if (cover == null) return "none";
+  if (cover < 1) return "crit";
+  if (cover < 2) return "warn";
+  if (cover > 12) return "over";
+  return "ok";
+}
+function depotPartAt(d, p, t, basis = BASIS) {
+  const s = st(t, d, p), m0 = Math.max(0, t - 2);
+  let used3 = 0; for (let m = m0; m <= t; m++) used3 += st(m, d, p)[5];
+  const use3 = used3 / (t - m0 + 1);
+  const closing = s[6];
+  const cover3 = use3 > 0 ? closing / use3 : null;
+  const mlUse = mlUseAt(d, p, t);
+  const coverML = mlUse == null ? null : mlUse > 0 ? closing / mlUse : null;
+  const onML = basis === "ml" && mlUse != null;
+  const use = onML ? mlUse : use3, cover = onML ? coverML : cover3;
+  let last3 = null, prior3 = null, up = false, change = null;
+  if (t >= 5) {
+    last3 = 0; prior3 = 0;
+    for (let m = t - 2; m <= t; m++) last3 += st(m, d, p)[5];
+    for (let m = t - 5; m <= t - 3; m++) prior3 += st(m, d, p)[5];
+    change = prior3 > 0 ? last3 / prior3 - 1 : null;
+    up = prior3 >= 6 && last3 >= 1.25 * prior3;
+  }
+  return { closing, use, cover, use3, cover3, mlUse, coverML, onML, status: rowStatus(cover, closing), status3: rowStatus(cover3, closing),
+    statusML: mlUse == null ? null : rowStatus(coverML, closing), stockout: closing === 0 && use > 0, up, change };
+}
+let C = null; // current computed state
+function compute(f) {
+  BASIS = f.basis;
+  const inDep = DEP.map((d, i) => (!f.country || d.country === f.country) && (f.depot === "" || i === +f.depot));
+  const inPart = PARTS.map(p => !f.cat || p.cat === f.cat);
+  const ch = f.channel === "" ? -1 : +f.channel;
+  const scoped = R.filter(r => inDep[r[2]] && inPart[r[5]] && (!f.brand || MODELS[r[3]].brand === f.brand) && (ch < 0 || r[7] === ch));
+  const inP = scoped.filter(r => r[0] >= f.from && r[0] <= f.to);
+  const len = f.to - f.from + 1, pFrom = f.from - len, pTo = f.from - 1;
+  const cur = summarize(inP);
+  const prev = pFrom >= 0 ? summarize(scoped.filter(r => r[0] >= pFrom && r[0] <= pTo)) : null;
+
+  // monthly trend
+  const byM = M.map(() => []);
+  for (const r of scoped) byM[r[0]].push(r);
+  const months = []; for (let m = f.from; m <= f.to; m++) months.push(m);
+  const monthly = months.map(m => ({ m, ...summarize(byM[m]) }));
+
+  // depot-part rows at end month
+  const repByDP = new Map();
+  for (const r of inP) { const k = r[2] * nP + r[5]; (repByDP.get(k) || repByDP.set(k, []).get(k)).push(r); }
+  const rows = [];
+  for (let d = 0; d < nD; d++) if (inDep[d]) for (let p = 0; p < nP; p++) if (inPart[p]) {
+    const a = depotPartAt(d, p, f.to);
+    let back = 0, issued = 0; for (let m = f.from; m <= f.to; m++) { const s = st(m, d, p); back += s[7]; issued += s[5]; }
+    const rs = summarize(repByDP.get(d * nP + p) || []);
+    rows.push({ d, p, key: d * nP + p, seg: SEG_OF.has(d * nP + p) ? SEG_OF.get(d * nP + p) : null, sku: PARTS[p].sku, part: PARTS[p].name, cat: PARTS[p].cat, depot: DEP[d].name, country: DEP[d].country, ...a, back, issued, oow: rs.oow, age: rs.age, units: rs.units });
+  }
+  // cover over time + critical count per month (stock side, ignores brand/channel)
+  const coverT = months.map(m => {
+    let close = 0, use = 0, crit = 0, n = 0, mlU = 0, mlAll = rows.length > 0;
+    for (const r of rows) { const a = depotPartAt(r.d, r.p, m, "p1"); close += a.closing; use += a.use; if (a.cover != null) { n++; if (a.cover < 1) crit++; } if (a.mlUse == null) mlAll = false; else mlU += a.mlUse; }
+    return { m, cover: use ? close / use : null, crit, n, coverML: mlAll && mlU ? close / mlU : null };
+  });
+  let netClose = 0, netUse = 0, netUse3 = 0; for (const r of rows) { netClose += r.closing; netUse += r.use; netUse3 += r.use3; }
+  const prevCrit = pTo >= 0 ? rows.reduce((n, r) => { const a = depotPartAt(r.d, r.p, pTo, "p1"); return n + (a.cover != null && a.cover < 1 ? 1 : 0); }, 0) : null;
+  const prevNet = pTo >= 0 ? (() => { let c = 0, u = 0; for (const r of rows) { const a = depotPartAt(r.d, r.p, pTo, "p1"); c += a.closing; u += a.use; } return u ? c / u : null; })() : null;
+  const basisML = rows.some(r => r.onML);
+  return { f, inDep, inPart, scoped, inP, cur, prev, monthly, months, rows, coverT, netCover: netUse ? netClose / netUse : null,
+    netCover3: netUse3 ? netClose / netUse3 : null, basisML, prevNet, prevCrit };
+}
+
+/* ---------------- tooltip ---------------- */
+const tip = $("tip");
+let TIPS = [];
+function addTip(t) { TIPS.push(t); return TIPS.length - 1; }
+function renderTip(t) {
+  tip.textContent = "";
+  const h = document.createElement("div"); h.className = "tt"; h.textContent = t.title; tip.appendChild(h);
+  for (const row of t.rows || []) {
+    const r = document.createElement("div"); r.className = "tr";
+    const k = document.createElement("span"); k.className = "k";
+    if (row.color) { const i = document.createElement("i"); i.style.background = row.color; k.appendChild(i); }
+    k.appendChild(document.createTextNode(row.k));
+    const b = document.createElement("b"); b.textContent = row.v;
+    r.append(k, b); tip.appendChild(r);
+  }
+  if (t.note) { const n = document.createElement("div"); n.className = "tn"; n.textContent = t.note; tip.appendChild(n); }
+  tip.hidden = false;
+}
+function placeTip(x, y) {
+  const w = tip.offsetWidth, h = tip.offsetHeight, vw = innerWidth, vh = innerHeight;
+  let left = x + 14, top = y + 14;
+  if (left + w > vw - 8) left = x - w - 14;
+  if (top + h > vh - 8) top = y - h - 14;
+  tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+document.addEventListener("pointermove", e => {
+  const lineHit = e.target.closest && e.target.closest("[data-line]");
+  if (lineHit) return lineMove(lineHit, e);
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (t && TIPS[+t.dataset.tip]) { renderTip(TIPS[+t.dataset.tip]); placeTip(e.clientX, e.clientY); }
+  else if (!tip.hidden) { hideTip(); clearCross(); }
+});
+document.addEventListener("focusin", e => {
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (t && TIPS[+t.dataset.tip]) { renderTip(TIPS[+t.dataset.tip]); const b = t.getBoundingClientRect(); placeTip(b.left + b.width / 2, b.top + b.height / 2); }
+});
+document.addEventListener("focusout", hideTip);
+document.addEventListener("scroll", hideTip, true);
+
+/* ---------------- chart helpers ---------------- */
+function niceMax(v, ticks = 4) {
+  if (!(v > 0)) return { max: 1, step: 0.25 };
+  const raw = v / ticks, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw);
+  return { max: step * Math.ceil(v / step - 1e-9), step };
+}
+const W = host => Math.max(280, Math.round(host.clientWidth || 600));
+function topRoundRect(x, y, w, h, r) { // bar with rounded data-end (top), square at baseline
+  if (h <= 0) return "";
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function rightRoundRect(x, y, w, h, r) {
+  if (w <= 0) return "";
+  r = Math.min(r, h / 2, w);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+const LINES = {};
+let lineId = 0;
+function lineChart(host, o) {
+  const w = W(host), h = o.height || 230, L = o.left || 46, Rr = 14, T = 16, B = 28;
+  const n = o.labels.length, pw = w - L - Rr, ph = h - T - B;
+  const vals = o.series.flatMap(s => s.values).filter(v => v != null);
+  const top = Math.max(...vals, ...(o.thresholds || []).map(t => t.value * 1.15), o.minMax || 0);
+  const { max, step } = o.fixedMax ? { max: o.fixedMax, step: o.fixedMax / 4 } : niceMax(top);
+  const x = i => n === 1 ? L + pw / 2 : L + i * pw / (n - 1);
+  const y = v => T + ph - (v / max) * ph;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(o.aria)}">`;
+  for (let v = 0; v <= max + 1e-9; v += step) s += `<line class="gl" x1="${L}" x2="${w - Rr}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${esc(o.fmt(v))}</text>`;
+  s += `<line class="base" x1="${L}" x2="${w - Rr}" y1="${y(0)}" y2="${y(0)}"/>`;
+  const every = Math.max(1, Math.ceil(n * 52 / pw));
+  o.labels.forEach((lab, i) => { if ((n - 1 - i) % every === 0) s += `<text class="tk" x="${x(i)}" y="${h - 8}" text-anchor="middle">${esc(lab)}</text>`; });
+  if (o.marker != null && o.marker > 0 && o.marker < n) {
+    const mx = (x(o.marker - 1) + x(o.marker)) / 2;
+    s += `<line class="mk" x1="${mx}" x2="${mx}" y1="${T - 4}" y2="${y(0)}"/><text class="mk-l" x="${mx - 6}" y="${T + 8}" text-anchor="end">${esc(o.markerLabel || "EU repair rules apply →")}</text>`;
+  }
+  for (const t of o.thresholds || []) s += `<line class="thr ${t.cls || ""}" x1="${L}" x2="${w - Rr}" y1="${y(t.value)}" y2="${y(t.value)}"/><text class="thr-l ${t.cls || ""}" x="${w - Rr}" y="${y(t.value) - 5}" text-anchor="end">${esc(t.label)}</text>`;
+  o.series.forEach((se, k) => {
+    const pts = se.values.map((v, i) => v == null ? null : [x(i), y(v)]).filter(Boolean);
+    if (!pts.length) return;
+    if (o.area && k === 0 && pts.length > 1) s += `<path class="area" d="M${pts[0][0]},${y(0)}L${pts.map(p => p.join(",")).join("L")}L${pts[pts.length - 1][0]},${y(0)}Z"/>`;
+    s += `<path class="line ${se.cls.replace("f-", "l-")}" d="M${pts.map(p => p.join(",")).join("L")}"/>`;
+    const last = pts[pts.length - 1];
+    s += `<circle class="dot ${se.cls}" cx="${last[0]}" cy="${last[1]}" r="4"/>`;
+    if (o.endLabel && !(o.endLabelFirst && k > 0)) s += `<text class="lbl strong" x="${last[0] - 8}" y="${last[1] - 9}" text-anchor="end">${esc(o.fmt(se.values[se.values.length - 1]))}</text>`;
+  });
+  if (o.hl != null) o.series.forEach(se => { const v = se.values[o.hl]; if (v == null) return; s += `<circle class="hl" cx="${x(o.hl)}" cy="${y(v)}" r="8"/><text class="lbl strong" x="${x(o.hl)}" y="${y(v) - 13}" text-anchor="middle">${esc(o.hlLabel || "")}</text>`; });
+  const id = "ln" + (++lineId);
+  s += `<line class="cross" id="${id}x" x1="0" x2="0" y1="${T}" y2="${y(0)}" visibility="hidden"/>`;
+  s += `<g id="${id}d"></g>`;
+  s += `<rect class="hit" data-line="${id}" x="${L - 10}" y="${T}" width="${pw + 20}" height="${ph}"/></svg>`;
+  host.innerHTML = s;
+  LINES[id] = { o, x, y, n, L, pw, w, svg: host.firstChild };
+}
+function lineMove(hit, e) {
+  const c = LINES[hit.dataset.line]; if (!c) return;
+  const r = c.svg.getBoundingClientRect(), sx = (e.clientX - r.left) * (c.w / r.width);
+  const i = c.n === 1 ? 0 : Math.max(0, Math.min(c.n - 1, Math.round((sx - c.L) / (c.pw / (c.n - 1)))));
+  const cx = c.x(i);
+  const cross = c.svg.querySelector("#" + hit.dataset.line + "x");
+  cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+  const dots = c.svg.querySelector("#" + hit.dataset.line + "d");
+  dots.innerHTML = c.o.series.map(se => se.values[i] == null ? "" : `<circle class="dot ${se.cls}" cx="${cx}" cy="${c.y(se.values[i])}" r="4.5"/>`).join("");
+  renderTip({ title: c.o.tipLabels[i], rows: c.o.series.map(se => ({ k: se.name, v: c.o.fmtTip ? c.o.fmtTip(se.values[i], se) : c.o.fmt(se.values[i]), color: getComputedStyle(document.documentElement).getPropertyValue(se.cssVar) })), note: c.o.tipNote ? c.o.tipNote(i) : "" });
+  placeTip(e.clientX, e.clientY);
+}
+function clearCross() { document.querySelectorAll(".cross").forEach(c => c.setAttribute("visibility", "hidden")); document.querySelectorAll("[id^=ln][id$=d]").forEach(g => g.innerHTML = ""); }
+
+function colChart(host, o) { // vertical bars, stacked series
+  const w = W(host), h = o.height || 220, L = 40, Rr = 8, T = 18, B = 28;
+  const n = o.labels.length, pw = w - L - Rr, ph = h - T - B, band = pw / n, bw = Math.min(30, band * 0.68);
+  const tot = o.labels.map((_, i) => o.series.reduce((a, s) => a + s.values[i], 0));
+  const { max, step } = niceMax(Math.max(1, ...tot));
+  const y = v => T + ph - (v / max) * ph;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(o.aria)}">`;
+  for (let v = 0; v <= max + 1e-9; v += step) s += `<line class="gl" x1="${L}" x2="${w - Rr}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${esc(o.fmt(v))}</text>`;
+  const every = Math.max(1, Math.ceil(n * (o.labelW || 44) / pw));
+  o.labels.forEach((lab, i) => {
+    const cx = L + band * (i + .5), x0 = cx - bw / 2;
+    let acc = 0, g = "";
+    o.series.forEach((se, k) => {
+      const v = se.values[i]; if (!v) return;
+      const y1 = y(acc + v), y0 = y(acc), hh = y0 - y1 - (acc > 0 ? 2 : 0);
+      const isTop = o.series.slice(k + 1).every(s2 => !s2.values[i]);
+      g += isTop ? `<path class="${se.cls} bar-hover" d="${topRoundRect(x0, y1, bw, hh, 3)}"/>` : `<rect class="${se.cls} bar-hover" x="${x0}" y="${y1}" width="${bw}" height="${Math.max(0, hh)}"/>`;
+      acc += v;
+    });
+    if (o.valueLabels && tot[i] > 0) g += `<text class="lbl ${o.valueCls ? o.valueCls(i) : ""}" x="${cx}" y="${y(tot[i]) - 5}" text-anchor="middle">${esc(o.fmt(tot[i]))}</text>`;
+    const t = addTip({ title: o.tipLabels[i], rows: o.series.map(se => ({ k: se.name, v: o.fmtTip ? o.fmtTip(se.values[i]) : o.fmt(se.values[i]), color: getComputedStyle(document.documentElement).getPropertyValue(se.cssVar) })), note: o.tipNote ? o.tipNote(i) : "" });
+    s += `<g class="col" data-tip="${t}" tabindex="0"><rect class="bar-hit" x="${L + band * i}" y="${T}" width="${band}" height="${ph}"/>${g}</g>`;
+    if ((n - 1 - i) % every === 0 || o.allLabels) s += `<text class="tk" x="${cx}" y="${h - 8}" text-anchor="middle">${esc(lab)}</text>`;
+  });
+  s += `<line class="base" x1="${L}" x2="${w - Rr}" y1="${y(0)}" y2="${y(0)}"/></svg>`;
+  host.innerHTML = s;
+}
+function hbarChart(host, o) { // horizontal bars; mode "stack" (segments along x) or "pair" (one bar per series, stacked vertically)
+  const w = W(host), labelW = Math.min(o.labelW || 150, w * 0.38), rightW = o.rightW || 70, Rr = 8, T = 6;
+  const rowH = o.rowH || 30, n = o.rows.length, h = T + n * rowH + 22;
+  const pw = w - labelW - rightW - Rr;
+  const maxV = Math.max(1, ...o.rows.map(r => o.mode === "pair" ? Math.max(...r.values) : r.values.reduce((a, b) => a + b, 0)));
+  const { max, step } = niceMax(maxV);
+  const x = v => labelW + (v / max) * pw;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(o.aria)}">`;
+  for (let v = 0; v <= max + 1e-9; v += step) s += `<line class="gl" x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${T + n * rowH}"/><text class="tk" x="${x(v)}" y="${h - 6}" text-anchor="middle">${esc(o.fmt(v))}</text>`;
+  o.rows.forEach((r, i) => {
+    const y0 = T + i * rowH;
+    let g = `<rect class="bar-hit" x="0" y="${y0}" width="${w}" height="${rowH}"/>`;
+    g += `<text class="lbl ${r.labelCls || ""}" x="${labelW - 10}" y="${y0 + rowH / 2 + 4}" text-anchor="end">${esc(r.label)}</text>`;
+    if (o.mode === "pair") {
+      const bh = (rowH - 10) / r.values.length;
+      r.values.forEach((v, k) => { g += `<path class="${o.series[k].cls} bar-hover" d="${rightRoundRect(x(0), y0 + 4 + k * (bh + 2), x(v) - x(0), bh, 3)}"/>`; });
+    } else {
+      let acc = 0; const bh = Math.min(16, rowH - 10);
+      r.values.forEach((v, k) => {
+        if (!v) return;
+        const x0 = x(acc) + (acc > 0 ? 2 : 0), x1 = x(acc + v);
+        const last = r.values.slice(k + 1).every(z => !z);
+        g += last ? `<path class="${(r.cls && r.cls[k]) || o.series[k].cls} bar-hover" d="${rightRoundRect(x0, y0 + (rowH - bh) / 2, x1 - x0, bh, 3)}"/>` : `<rect class="${(r.cls && r.cls[k]) || o.series[k].cls} bar-hover" x="${x0}" y="${y0 + (rowH - bh) / 2}" width="${Math.max(0, x1 - x0)}" height="${bh}"/>`;
+        acc += v;
+      });
+    }
+    if (r.right) g += `<text class="lbl ${r.rightCls || ""}" x="${w - Rr}" y="${y0 + rowH / 2 + 4}" text-anchor="end">${esc(r.right)}</text>`;
+    s += `<g class="row ${r.onclick ? "clickable" : ""}" data-tip="${addTip(r.tip)}" tabindex="0" ${r.onclick ? `data-act="${esc(r.onclick)}"` : ""}>${g}</g>`;
+  });
+  s += `<line class="base" x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${T + n * rowH}"/></svg>`;
+  host.innerHTML = s;
+}
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v);
+
+/* ---------------- chips ---------------- */
+const ICON = {
+  crit: '<svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2"/></svg>',
+  warn: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 10 10H0z"/></svg>',
+  ok: '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5"/></svg>',
+  over: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 2h10v2H0zM0 6h10v2H0z"/></svg>',
+  none: '<svg viewBox="0 0 10 10" aria-hidden="true"><rect y="4" width="10" height="2"/></svg>',
+  up: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 10 7H6.5v3h-3V7H0z"/></svg>'
+};
+const STATUS_TXT = { crit: "Critical", warn: "Watch", ok: "OK", over: "Overstock", none: "No recent use" };
+function chip(r) {
+  let s = r.status === "crit" && r.stockout ? `<span class="chip crit">${ICON.crit}Stock-out</span>` : `<span class="chip ${r.status}">${ICON[r.status]}${STATUS_TXT[r.status]}</span>`;
+  if (r.up) s += ` <span class="chip up">${ICON.up}Demand up</span>`;
+  return s;
+}
+const sevOf = (s, so, up) => s === "crit" ? (so ? 0 : 1) : s === "warn" ? 2 : up ? 3 : 9;
+const SEV = r => Math.min(sevOf(r.status3, r.stockout, r.up), r.statusML ? sevOf(r.statusML, r.stockout, r.up) : 9);
+const minCover = r => Math.min(r.cover3 ?? 99, r.coverML ?? 99);
+function chipS(status, stockout) {
+  if (!status) return "–";
+  return status === "crit" && stockout ? `<span class="chip crit">${ICON.crit}Stock-out</span>` : `<span class="chip ${status}">${ICON[status]}${STATUS_TXT[status]}</span>`;
+}
+const disagree = r => r.statusML != null && r.statusML !== r.status3;
+function flagPair(r) {
+  let s = `<span class="fl"><i>Rule</i>${chipS(r.status3, r.stockout)}</span>`;
+  if (r.statusML) s += `<span class="fl"><i>ML</i>${chipS(r.statusML, r.stockout)}</span>`;
+  if (disagree(r)) s += `<span class="chip dis">≠ disagree</span>`;
+  if (r.up) s += `<span class="chip up">${ICON.up}Demand up</span>`;
+  return s;
+}
+
+/* ---------------- renderers ---------------- */
+function renderHeader() {
+  const f = C.f;
+  $("snap").innerHTML = `<span>Period <b>${esc(mLong(f.from))} – ${esc(mLong(f.to))}</b></span><span>Stock measured <b>end of ${esc(mLong(f.to))}</b></span>`;
+  const bits = [];
+  if (f.country) bits.push(f.country); if (f.depot !== "") bits.push(DEP[+f.depot].name); if (f.cat) bits.push(f.cat);
+  if (f.brand) bits.push(f.brand); if (f.channel !== "") bits.push(CH[+f.channel]);
+  const basisTxt = !ML ? "" : C.basisML ? ` · cover on the ML forecast of ${mNextLong(f.to)} use` : f.basis === "ml" ? ` · cover on the 3-month average (ML forecasts exist for To = ${ML_RANGE})` : " · cover on the 3-month average";
+  $("scope").textContent = `${nf.format(C.inP.length)} repair lines · ${nf.format(C.rows.length)} depot-parts in scope${bits.length ? " · " + bits.join(" · ") : " · whole network"}${basisTxt}`;
+}
+function kpiCard({ lab, val, unit, delta, bad, def, alert }) {
+  return `<article class="kpi ${alert ? "alert" : ""}"><div class="lab">${lab}</div><div class="val num">${val}${unit ? `<small>${unit}</small>` : ""}</div><div class="delta ${bad ? "bad" : ""}">${delta}</div><div class="def">${def}</div></article>`;
+}
+function dPct(a, b) { if (b == null || a == null || !b) return "no earlier period in data"; const d = a / b - 1; return `${d >= 0 ? "▲" : "▼"} ${Math.abs(d * 100).toFixed(1)}% vs previous period`; }
+function dPP(a, b) { if (b == null || a == null) return "no earlier period in data"; const d = (a - b) * 100; return `${d >= 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1)} pts vs previous period`; }
+function renderOverview() {
+  const { cur, prev, rows } = C;
+  const crit = rows.filter(r => r.status === "crit").length, measured = rows.filter(r => r.cover != null).length;
+  $("kpis").innerHTML = [
+    kpiCard({ lab: "Repairs", val: nf.format(cur.repairs), delta: dPct(cur.repairs, prev && prev.repairs), def: "Distinct repair jobs in period" }),
+    kpiCard({ lab: "Parts used", val: nf.format(cur.units), unit: "units", delta: dPct(cur.units, prev && prev.units), def: "Sum of part quantity on repair lines" }),
+    kpiCard({ lab: "Out-of-warranty share", val: pct(cur.oow), delta: dPP(cur.oow, prev && prev.oow), def: "Repairs on appliances ≥ 2 yrs ÷ all repairs" }),
+    kpiCard({ lab: "Avg appliance age at repair", val: f1(cur.age), unit: "yrs", delta: prev && prev.age != null && cur.age != null ? `${cur.age - prev.age >= 0 ? "▲" : "▼"} ${Math.abs(cur.age - prev.age).toFixed(2)} yrs vs previous period` : "no earlier period in data", def: "Mean age of repaired appliances" }),
+    kpiCard({ lab: "Network parts cover" + (C.basisML ? '<span class="tag-ml">ML</span>' : ""), val: f1(C.netCover), unit: "months", delta: (C.basisML ? `3-month rule: ${f1(C.netCover3)} · ` : "") + (C.prevNet != null ? `was ${f1(C.prevNet)} months a period earlier` : "no earlier period in data"), bad: C.netCover != null && C.prevNet != null && C.netCover < C.prevNet, def: C.basisML ? "End stock ÷ ML forecast of next month's use" : "End stock ÷ avg monthly use (last 3 months)" }),
+    kpiCard({ lab: "Depot-parts under 1 month" + (C.basisML ? '<span class="tag-ml">ML</span>' : ""), val: nf.format(crit), unit: `of ${measured}`, delta: (C.basisML ? `3-month rule: ${rows.filter(r => r.status3 === "crit").length} · ` : "") + (C.prevCrit != null ? `was ${C.prevCrit} a period earlier` : "no earlier period in data"), bad: C.prevCrit != null && crit > C.prevCrit, alert: crit > 0, def: C.basisML ? "Flag: cover < 1.0 month on the ML forecast" : "Flag: cover < 1.0 month at period end" }),
+  ].join("");
+
+  const labels = C.months.map(mShort), tipL = C.months.map(mLong), marker = D.r2rMonth - C.f.from;
+  lineChart($("cUnits"), { aria: "Parts used per month", labels, tipLabels: tipL, series: [{ name: "Parts used", cls: "f-s1", cssVar: "--s1", values: C.monthly.map(m => m.units) }], fmt: v => nf.format(Math.round(v)), area: true, endLabel: true, marker, tipNote: i => `${nf.format(C.monthly[i].repairs)} repairs` });
+  lineChart($("cShare"), { aria: "Out-of-warranty and independent repairer share per month", labels, tipLabels: tipL, fixedMax: 1, series: [
+    { name: "Out of warranty", cls: "f-s1", cssVar: "--s1", values: C.monthly.map(m => m.oow) },
+    { name: "Independent repairers", cls: "f-s2", cssVar: "--s2", values: C.monthly.map(m => m.indep) }], fmt: v => Math.round(v * 100) + "%", fmtTip: v => pct(v), marker, endLabel: true });
+
+  // category breakdown
+  const cats = CATS.filter((c, i) => !C.f.cat || c === C.f.cat);
+  const catRows = cats.map(c => {
+    let inw = 0, oow = 0; for (const r of C.inP) if (PARTS[r[5]].cat === c) { if (r[4] >= 20) oow += r[6]; else inw += r[6]; }
+    return { label: c, values: [inw, oow], right: nf.format(inw + oow), tip: { title: c, rows: [{ k: "In warranty", v: nf.format(inw) + " units", color: cssv("--s-muted") }, { k: "Out of warranty", v: nf.format(oow) + " units", color: cssv("--s1") }], note: `${pct(oow / ((inw + oow) || 1))} out of warranty` } };
+  }).sort((a, b) => (b.values[0] + b.values[1]) - (a.values[0] + a.values[1]));
+  hbarChart($("cCat"), { aria: "Parts used by category", rows: catRows, series: [{ cls: "f-muted" }, { cls: "f-s1" }], fmt: v => nf.format(v), labelW: 130, rowH: 40, rightW: 60 });
+
+  colChart($("cCritTrend"), { aria: "Depot-parts under one month cover by month", labels, tipLabels: tipL, series: [{ name: "Under 1 month", cls: "f-crit", cssVar: "--crit", values: C.coverT.map(c => c.crit) }], fmt: v => nf.format(v), valueLabels: true, height: 230, tipNote: i => `of ${C.coverT[i].n} depot-parts with recent use` });
+
+  // attention list
+  const att = rows.filter(r => SEV(r) < 9).sort((a, b) => SEV(a) - SEV(b) || minCover(a) - minCover(b) || (b.change ?? 0) - (a.change ?? 0)).slice(0, 10);
+  const total = rows.filter(r => SEV(r) < 9).length;
+  $("attnSub").textContent = `${total} depot-parts carry a flag from the phase 1 rule${ML ? " or the ML forecast" : ""}. The top ${att.length} are listed: stock-outs first, then lowest cover, then rising demand. Select one to open its detail.`;
+  $("attn").innerHTML = att.length ? att.map((r, i) => `<li><button type="button" data-open="${r.key}"><span class="rank">${i + 1}</span>
+    <span class="what"><b><span class="mono">${esc(r.sku)}</span> ${esc(r.part)}</b><div>${esc(r.depot)}, ${esc(r.country)} · ${nf.format(r.closing)} in stock · last 3 months ${f1(r.use3)}/month${r.mlUse != null ? ` · ML forecast ${f1(r.mlUse)} next month` : ""}${r.change != null ? ` · demand ${r.change >= 0 ? "+" : ""}${Math.round(r.change * 100)}% vs prior 3 months` : ""}</div></span>
+    <span class="right"><span class="cov">${r.cover3 == null ? "–" : fcov(r.cover3) + " mo"}${r.coverML != null ? ` · ML ${fcov(r.coverML)} mo` : ""}</span><span class="flags">${flagPair(r)}</span></span></button></li>`).join("")
+    : `<li class="empty">No depot-part is flagged for this selection.</li>`;
+}
+const BANDS = [[0, 2, "0–1 yrs"], [2, 4, "2–3"], [4, 6, "4–5"], [6, 8, "6–7"], [8, 10, "8–9"], [10, 99, "10+"]];
+function renderParts() {
+  // heatmap part x age band
+  const parts = PARTS.map((p, i) => i).filter(i => C.inPart[i]);
+  const cell = new Map(); let max = 0;
+  for (const r of C.inP) { const b = BANDS.findIndex(([a, z]) => r[4] / 10 >= a && r[4] / 10 < z); const k = r[5] * 10 + b; cell.set(k, (cell.get(k) || 0) + r[6]); }
+  const rowTot = new Map(); for (const [k, v] of cell) rowTot.set(Math.floor(k / 10), (rowTot.get(Math.floor(k / 10)) || 0) + v);
+  const shown = (p, bi) => { const v = cell.get(p * 10 + bi) || 0; return heatMode === "row" ? (rowTot.get(p) ? v / rowTot.get(p) : 0) : v; };
+  for (const p of parts) for (let bi = 0; bi < BANDS.length; bi++) max = Math.max(max, shown(p, bi));
+  const q = v => v === 0 ? 0 : Math.min(6, Math.max(1, Math.ceil((v / max) * 6)));
+  let h = `<table class="heat"><thead><tr><th></th>${BANDS.map(b => `<th>${esc(b[2])}</th>`).join("")}<th class="tot" style="text-align:right">Total</th></tr></thead><tbody>`;
+  let lastCat = "";
+  for (const p of parts) {
+    const P = PARTS[p];
+    if (P.cat !== lastCat) { h += `<tr><th class="grp" colspan="${BANDS.length + 2}">${esc(P.cat)}</th></tr>`; lastCat = P.cat; }
+    const cells = BANDS.map((b, bi) => cell.get(p * 10 + bi) || 0), tot = cells.reduce((a, b) => a + b, 0);
+    h += `<tr><th class="rowh"><span class="mono">${esc(P.sku)}</span>${esc(P.name)}</th>` + cells.map((v, bi) => { const sv = shown(p, bi); return `<td class="q${q(sv)}" data-tip="${addTip({ title: `${P.name} (${P.sku})`, rows: [{ k: "Appliance age " + BANDS[bi][2].replace(" yrs", "") + " yrs", v: nf.format(v) + " units" }, { k: "Share of this part's use", v: pct(tot ? v / tot : 0) }] })}">${v ? (heatMode === "row" ? pct(sv, 0) : nf.format(v)) : "·"}</td>`; }).join("") + `<td class="tot num">${nf.format(tot)}</td></tr>`;
+  }
+  $("heat").innerHTML = h + "</tbody></table>";
+  $("heatScale").innerHTML = `<span>0</span><span class="sw">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i class="q${i}"></i>`).join("")}</span><span>${heatMode === "row" ? pct(max, 0) : nf.format(max) + " units"}</span>`;
+  $("heatSub").textContent = heatMode === "row" ? "Each row sums to 100%: where in an appliance's life the part is used · breakdown" : "Part units in the period · breakdown";
+  document.querySelectorAll("[data-hm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.hm === heatMode)));
+
+  // repairs by age in years
+  const ages = Array.from({ length: 16 }, () => [0, 0]); const seen = new Set();
+  for (const r of C.inP) { if (seen.has(r[8])) continue; seen.add(r[8]); const a = Math.min(15, Math.floor(r[4] / 10)); ages[a][r[4] >= 20 ? 1 : 0]++; }
+  colChart($("cAge"), { aria: "Repairs by appliance age", labels: ages.map((_, i) => i === 15 ? "15+" : String(i)), tipLabels: ages.map((_, i) => i === 15 ? "Age 15+ years" : `Age ${i}–${i + 1} years`), series: [
+    { name: "In warranty", cls: "f-muted", cssVar: "--s-muted", values: ages.map(a => a[0]) }, { name: "Out of warranty", cls: "f-s1", cssVar: "--s1", values: ages.map(a => a[1]) }], fmt: v => nf.format(v), labelW: 20, height: 250 });
+
+  // model ranking
+  const mm = new Map();
+  for (const r of C.inP) { const o = mm.get(r[3]) || { units: 0, rep: new Map() }; o.units += r[6]; o.rep.set(r[8], r[4]); mm.set(r[3], o); }
+  const top = [...mm.entries()].map(([m, o]) => { const n = o.rep.size; let oow = 0; for (const a of o.rep.values()) if (a >= 20) oow++; return { m, units: o.units, n, oow: n ? oow / n : 0 }; }).sort((a, b) => b.units - a.units).slice(0, 10);
+  hbarChart($("cModels"), { aria: "Top models by parts used", rows: top.map(t => ({ label: `${MODELS[t.m].brand} ${MODELS[t.m].code}`, values: [t.units], right: `${pct(t.oow, 0)} OOW`, tip: { title: `${MODELS[t.m].brand} ${MODELS[t.m].code}`, rows: [{ k: "Category", v: MODELS[t.m].cat }, { k: "Parts used", v: nf.format(t.units) + " units" }, { k: "Repairs", v: nf.format(t.n) }, { k: "Out of warranty", v: pct(t.oow) }], note: `Platform launched ${MODELS[t.m].launch}` } })), series: [{ cls: "f-s1" }], fmt: v => nf.format(v), labelW: 170, rowH: 28, rightW: 74 });
+}
+function renderDepots() {
+  const dmap = new Map();
+  for (const r of C.rows) { const o = dmap.get(r.d) || { close: 0, use: 0, crit: 0, warn: 0 }; o.close += r.closing; o.use += r.use; if (r.status === "crit") o.crit++; if (r.status === "warn") o.warn++; dmap.set(r.d, o); }
+  const drows = [...dmap.entries()].map(([d, o]) => ({ d, ...o, cover: o.use ? o.close / o.use : null })).sort((a, b) => (a.cover ?? 99) - (b.cover ?? 99));
+  $("depUseLeg").textContent = C.basisML ? "Forecast use next month (units)" : "Avg monthly use (units)";
+  hbarChart($("cDepots"), { aria: "Stock versus monthly use by depot", mode: "pair", series: [{ cls: "f-s1" }, { cls: "f-s2" }], rows: drows.map(r => ({
+    label: `${DEP[r.d].name}, ${DEP[r.d].id.slice(0, 2)}`, values: [r.close, r.use], right: `${fcov(r.cover)} mo${r.crit ? ` · ${r.crit} under 1` : ""}`, rightCls: r.crit ? "crit" : "",
+    tip: { title: `${DEP[r.d].name}, ${DEP[r.d].country}`, rows: [{ k: "Stock on hand", v: nf.format(r.close) + " units", color: cssv("--s1") }, { k: C.basisML ? "Forecast use next month" : "Avg monthly use", v: f1(r.use) + " units", color: cssv("--s2") }, { k: "Cover", v: fcov(r.cover) + " months" }, { k: "Depot-parts under 1 month", v: String(r.crit) }, { k: "Depot-parts 1–2 months", v: String(r.warn) }] } })), fmt: v => nf.format(v), labelW: 120, rowH: 40, rightW: 120 });
+
+  $("covMlLeg").hidden = !C.coverT.some(c => c.coverML != null);
+  lineChart($("cCover"), { aria: "Network cover over time", labels: C.months.map(mShort), tipLabels: C.months.map(mLong), series: [{ name: "Cover, 3-month average", cls: "f-s1", cssVar: "--s1", values: C.coverT.map(c => c.cover) }].concat(C.coverT.some(c => c.coverML != null) ? [{ name: "Cover, ML forecast", cls: "f-s3", cssVar: "--s3", values: C.coverT.map(c => c.coverML) }] : []), fmt: v => v.toFixed(1), fmtTip: v => v == null ? "–" : f1(v) + " months", thresholds: [{ value: 1, label: "1 month" }], minMax: 4, endLabel: true, endLabelFirst: true, left: 36, marker: D.r2rMonth - C.f.from, tipNote: i => `${C.coverT[i].crit} depot-parts under 1 month` });
+
+  // matrix
+  const deps = DEP.map((d, i) => i).filter(i => C.inDep[i]), parts = PARTS.map((p, i) => i).filter(i => C.inPart[i]);
+  const byKey = new Map(C.rows.map(r => [r.key, r]));
+  let h = `<table class="heat matrix"><thead><tr><th></th>${parts.map(p => `<th title="${esc(PARTS[p].name)}">${esc(PARTS[p].sku)}</th>`).join("")}</tr></thead><tbody>`;
+  for (const d of deps) {
+    h += `<tr><th class="rowh">${esc(DEP[d].name)} <span class="mono">${esc(DEP[d].id.slice(0, 2))}</span></th>`;
+    for (const p of parts) {
+      const r = byKey.get(d * nP + p);
+      const t = addTip({ title: `${PARTS[p].sku} ${PARTS[p].name}`, rows: [{ k: "Depot", v: DEP[d].name }, { k: "Stock", v: nf.format(r.closing) + " units" }, { k: "Avg monthly use (3 mo)", v: f1(r.use3) }, { k: "Cover, 3-month average", v: r.cover3 == null ? "no recent use" : fcov(r.cover3) + " months" }].concat(r.mlUse != null ? [{ k: "ML forecast next month", v: f1(r.mlUse) }, { k: "Cover, ML forecast", v: r.coverML == null ? "–" : fcov(r.coverML) + " months" }] : []), note: (r.stockout ? "Stock-out. " : "") + STATUS_TXT[r.status] + (r.up ? " · demand up" : "") });
+      h += `<td class="st-${r.status}" tabindex="0" data-tip="${t}" data-open="${r.key}" aria-label="${esc(PARTS[p].sku + " at " + DEP[d].name + ": " + STATUS_TXT[r.status])}">${r.cover == null ? "–" : r.cover >= 100 ? "99+" : fcov(r.cover)}</td>`;
+    }
+    h += "</tr>";
+  }
+  $("matrix").innerHTML = h + "</tbody></table>";
+}
+/* table */
+const UP_CHIP = `<span class="chip up">${ICON.up}Demand up</span>`;
+const COLS = [
+  { k: "sev", t: "Rule flag", v: r => sevOf(r.status3, r.stockout, r.up) * 100 + (r.cover3 ?? 99), html: r => chipS(r.status3, r.stockout) + (r.up ? " " + UP_CHIP : "") },
+  { k: "mlflag", t: "ML flag", v: r => r.statusML ? sevOf(r.statusML, r.stockout, false) * 100 + (r.coverML ?? 99) : 1e9, html: r => chipS(r.statusML, r.stockout) },
+  { k: "agree", t: "Agree?", v: r => r.statusML == null ? 2 : disagree(r) ? 0 : 1, html: r => r.statusML == null ? "–" : disagree(r) ? `<span class="dis">≠ ${STATUS_TXT[r.status3]} / ${STATUS_TXT[r.statusML]}</span>` : "✓ same" },
+  { k: "sku", t: "SKU", v: r => r.sku, html: r => `<span class="mono">${esc(r.sku)}</span>` },
+  { k: "part", t: "Part", v: r => r.part },
+  { k: "depot", t: "Depot", v: r => r.depot },
+  { k: "closing", t: "Stock", r: 1, v: r => r.closing, html: r => nf.format(r.closing) },
+  { k: "use3", t: "Use/mo (3-mo)", r: 1, v: r => r.use3, html: r => f1(r.use3) },
+  { k: "cover3", t: "Cover, rule", r: 1, v: r => r.cover3 ?? 1e9, html: r => r.cover3 == null ? "–" : `<b>${fcov(r.cover3)}</b>` },
+  { k: "mlUse", t: "Forecast", r: 1, v: r => r.mlUse ?? -1, html: r => r.mlUse == null ? "–" : f1(r.mlUse) },
+  { k: "coverML", t: "Cover, ML", r: 1, v: r => r.coverML ?? 1e9, html: r => r.coverML == null ? "–" : `<b>${fcov(r.coverML)}</b>` },
+  { k: "segml", t: "Segment", v: r => r.seg ?? 9, html: r => segLabel(r.seg) },
+  { k: "cat", t: "Category", v: r => r.cat },
+  { k: "country", t: "Country", v: r => r.country },
+  { k: "change", t: "Demand 3m Δ", r: 1, v: r => r.change ?? -1e9, html: r => r.change == null ? "–" : `<span class="${r.up ? "pos" : "neg"}">${r.change >= 0 ? "+" : ""}${Math.round(r.change * 100)}%</span>` },
+  { k: "back", t: "Backorders", r: 1, v: r => r.back, html: r => r.back ? nf.format(r.back) : "0" },
+  { k: "oow", t: "OOW share", r: 1, v: r => r.oow ?? -1, html: r => pct(r.oow, 0) },
+  { k: "age", t: "Avg age (yrs)", r: 1, v: r => r.age ?? -1, html: r => f1(r.age) },
+];
+let sortK = "sev", sortDir = 1, seg = "all", listRows = [], heatMode = "units";
+const SEGS = [["all", "All"], ["crit", "Critical"], ["warn", "Watch"], ["ok", "OK"], ["over", "Overstock"], ["up", "Demand up"]].concat(ML ? [["dis", "Rule ≠ ML"]] : []);
+function segMatch(r, s) { return s === "all" || (s === "up" ? r.up : s === "dis" ? disagree(r) : r.status === s); }
+function renderList() {
+  $("seg").innerHTML = SEGS.map(([k, t]) => `<button type="button" data-seg="${k}" aria-pressed="${seg === k}">${t}<span class="n">${C.rows.filter(r => segMatch(r, k)).length}</span></button>`).join("");
+  $("tbl").tHead.innerHTML = "<tr>" + COLS.map(c => `<th class="${c.r ? "r" : ""}" aria-sort="${sortK === c.k ? (sortDir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-sort="${c.k}">${c.t}<span class="arr">${sortK === c.k ? (sortDir > 0 ? "▲" : "▼") : "↕"}</span></button></th>`).join("") + "</tr>";
+  const q = $("q").value.trim().toLowerCase();
+  const col = COLS.find(c => c.k === sortK);
+  listRows = C.rows.filter(r => segMatch(r, seg) && (!q || [r.sku, r.part, r.cat, r.depot, r.country, STATUS_TXT[r.status3], r.statusML ? "ml " + STATUS_TXT[r.statusML] : "", disagree(r) ? "disagree" : "", r.seg != null && SEG_INFO.has(r.seg) ? SEG_INFO.get(r.seg).name : "", r.stockout ? "stock-out" : "", r.up ? "demand up" : ""].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => { const x = col.v(a), y = col.v(b); return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir; });
+  $("tbl").tBodies[0].innerHTML = listRows.length ? listRows.map(r => `<tr tabindex="0" data-open="${r.key}">${COLS.map(c => `<td class="${c.r ? "r" : ""}">${c.html ? c.html(r) : esc(c.v(r))}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${COLS.length}" class="empty">No depot-parts match. Clear the search or pick another flag.</td></tr>`;
+  $("tblFoot").textContent = `${listRows.length} of ${C.rows.length} depot-parts · stock and cover at end of ${mLong(C.f.to)} · flag buttons use ${C.basisML ? "the ML forecast" : "the 3-month average"} · OOW share and age from repairs in the period`;
+}
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-sort]");
+  if (s) { const k = s.dataset.sort; sortDir = sortK === k ? -sortDir : (["closing", "use3", "mlUse", "change", "back", "oow", "age"].includes(k) ? -1 : 1); sortK = k; renderList(); return; }
+  const hm = e.target.closest("[data-hm]");
+  if (hm) { heatMode = hm.dataset.hm; TIPS = []; renderParts(); return; }
+  const sp = e.target.closest("[data-segpick]");
+  if (sp) { segPick = +sp.dataset.segpick; renderSegments(); return; }
+  const g = e.target.closest("[data-seg]");
+  if (g) { seg = g.dataset.seg; renderList(); return; }
+  const o = e.target.closest("[data-open]");
+  if (o) { openDetail(+o.dataset.open); return; }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("drawer").hidden) return closeDetail();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr[data-open], td[data-open]")) { e.preventDefault(); openDetail(+e.target.dataset.open); }
+});
+$("q").addEventListener("input", renderList);
+
+/* ---------------- detail drawer ---------------- */
+let lastFocus = null, openKey = null;
+function openDetail(key) {
+  const r = C.rows.find(x => x.key === key); if (!r) return;
+  openKey = key; lastFocus = document.activeElement; hideTip();
+  const f = C.f, d = r.d, p = r.p;
+  const rs = C.inP.filter(x => x[2] === d && x[5] === p);
+  const ageB = BANDS.map(() => 0); for (const x of rs) ageB[BANDS.findIndex(([a, z]) => x[4] / 10 >= a && x[4] / 10 < z)] += x[6];
+  const mm = new Map(); for (const x of rs) { const o = mm.get(x[3]) || { u: 0, rep: new Map() }; o.u += x[6]; o.rep.set(x[8], x[4]); mm.set(x[3], o); }
+  const models = [...mm.entries()].sort((a, b) => b[1].u - a[1].u);
+  const months = C.months;
+  const rules = [
+    ["Cover under 1.0 month on the 3-month average (Critical)", r.cover3 != null && r.cover3 < 1],
+    ...(r.statusML ? [["Cover under 1.0 month on the ML forecast (ML Critical)", r.statusML === "crit"]] : []),
+    ["Stock at 0 with recent use (Stock-out)", r.stockout],
+    ["Cover 1.0 to under 2.0 months on the 3-month average (Watch)", r.status3 === "warn"],
+    ["Cover over 12 months on the 3-month average (Overstock)", r.status3 === "over"],
+    ["Last 3 months ≥ 1.25 × prior 3 months (Demand up)", r.up],
+  ];
+  const dr = $("drawer");
+  dr.innerHTML = `<div class="dr-head"><div><div class="eyebrow mono">${esc(r.sku)}</div><h2 id="drTitle">${esc(r.part)}</h2><div class="sub">${esc(r.depot)}, ${esc(r.country)} · ${esc(r.cat)} · end of ${esc(mLong(f.to))}</div><div style="margin-top:8px">${chip(r)}</div></div><button class="btn" type="button" id="drClose">Close</button></div>
+  <div class="tiles">
+    <div class="tile"><div class="lab">Stock</div><div class="val num">${nf.format(r.closing)}</div></div>
+    <div class="tile"><div class="lab">Use / month (3-mo)</div><div class="val num">${f1(r.use3)}</div></div>
+    <div class="tile"><div class="lab">Cover, rule</div><div class="val num">${r.cover3 == null ? "–" : fcov(r.cover3)}<span style="font-size:12px;color:var(--muted)"> mo</span></div></div>
+    <div class="tile"><div class="lab">Backorders</div><div class="val num">${nf.format(r.back)}</div></div>
+  </div>
+  ${ML ? `<div class="dr-sec"><h3>ML forecast and segment</h3><div class="tiles">
+    <div class="tile"><div class="lab">Forecast ${esc(mNextLong(f.to))}</div><div class="val num">${r.mlUse == null ? "–" : f1(r.mlUse)}</div></div>
+    <div class="tile"><div class="lab">Cover, ML</div><div class="val num">${r.coverML == null ? "–" : fcov(r.coverML)}<span style="font-size:12px;color:var(--muted)"> mo</span></div></div>
+    <div class="tile"><div class="lab">Flags</div><div style="margin-top:4px">${flagPair({ ...r, up: false })}</div></div>
+    <div class="tile"><div class="lab">Segment</div><div style="margin-top:4px;font-size:13px">${segLabel(r.seg)}</div></div>
+  </div>${r.mlUse == null ? `<p class="how">No forecast for this "To" month: forecasts exist for To = ${ML_RANGE}.</p>` : ""}${r.seg != null && SEG_INFO.has(r.seg) ? `<p class="how"><b>Segment action:</b> ${esc(SEG_INFO.get(r.seg).action)}</p>` : ""}</div>` : ""}
+  <div class="dr-sec"><h3>Units issued vs month-end stock</h3><div class="legend" style="margin-bottom:4px"><span><i class="ln" style="background:var(--s1)"></i>Month-end stock</span><span><i class="ln" style="background:var(--s2)"></i>Units issued</span>${ML ? `<span><i class="ln" style="background:var(--s3)"></i>ML forecast (made a month ahead)</span>` : ""}</div><div class="chart" id="drChart"></div></div>
+  <div class="dr-sec"><h3>Flag rules</h3><ul class="rules">${rules.map(([t, hit]) => `<li class="${hit ? "hitrule" : ""}"><span>${esc(t)}</span><span>${hit ? "Yes" : "No"}</span></li>`).join("")}</ul></div>
+  <div class="dr-sec"><h3>Units by appliance age, selected period</h3><div class="chart" id="drAge"></div></div>
+  <div class="dr-sec"><h3>Models repaired with this part</h3>${models.length ? `<table class="mini"><thead><tr><th>Model</th><th>Brand</th><th class="r">Units</th><th class="r">Repairs</th><th class="r">Out of warranty</th></tr></thead><tbody>${models.map(([m, o]) => { let oow = 0; for (const a of o.rep.values()) if (a >= 20) oow++; return `<tr><td class="mono">${esc(MODELS[m].code)}</td><td>${esc(MODELS[m].brand)}</td><td class="r">${nf.format(o.u)}</td><td class="r">${nf.format(o.rep.size)}</td><td class="r">${pct(oow / o.rep.size, 0)}</td></tr>`; }).join("")}</tbody></table>` : `<p class="empty">No repairs match the current brand and channel filters.</p>`}</div>`;
+  $("scrim").hidden = false; dr.hidden = false; dr.scrollTop = 0;
+  lineChart($("drChart"), { aria: "Units issued and month-end stock", labels: months.map(mShort), tipLabels: months.map(mLong), height: 200, left: 40, series: [
+    { name: "Month-end stock", cls: "f-s1", cssVar: "--s1", values: months.map(m => st(m, d, p)[6]) },
+    { name: "Units issued", cls: "f-s2", cssVar: "--s2", values: months.map(m => st(m, d, p)[5]) }].concat(ML ? [{ name: "ML forecast", cls: "f-s3", cssVar: "--s3", values: months.map(m => m >= 1 ? mlUseAt(d, p, m - 1) : null) }] : []), fmt: v => nf.format(Math.round(v)), marker: D.r2rMonth - f.from,
+    tipNote: i => { const s = st(months[i], d, p); return `Received ${s[4]} · backorders ${s[7]}`; } });
+  hbarChart($("drAge"), { aria: "Units by appliance age", rows: BANDS.map((b, i) => ({ label: b[2].includes("yrs") ? b[2] : b[2] + " yrs", values: [ageB[i]], right: nf.format(ageB[i]), tip: { title: `Appliance age ${b[2].replace(" yrs", "")} yrs`, rows: [{ k: "Units", v: nf.format(ageB[i]) }] } })), series: [{ cls: "f-s1" }], fmt: v => nf.format(v), labelW: 80, rowH: 24, rightW: 40 });
+  $("drClose").addEventListener("click", closeDetail);
+  $("drClose").focus();
+}
+function closeDetail() { $("drawer").hidden = true; $("scrim").hidden = true; openKey = null; hideTip(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$("scrim").addEventListener("click", closeDetail);
+
+
+/* ---------------- phase 2 pages ---------------- */
+const MISSING = 'The model output (<span class="mono">ml.js</span>) was not found next to this page. Run <span class="mono">python3 ml_model.py && python3 ml_segments.py</span> in this folder, then reload. All phase 1 pages work without it.';
+let segPick = 0;
+function renderSegments() {
+  $("segMissing").hidden = !!SEGML; $("segWrap").hidden = !SEGML;
+  if (!SEGML) { $("segMissing").innerHTML = MISSING; return; }
+  $("segCards").innerHTML = SEGML.summary.map(x => `<article class="card span-3 segcard" style="--segc:${SEG_COLOR[x.id]}">
+    <div class="kick"><span class="segdot"></span>Segment ${x.id}</div>
+    <h2>${esc(x.name)}</h2>
+    <div class="segnums"><div><b class="num">${x.size}</b><span>depot-parts</span></div><div><b class="num">€${nf.format(Math.round(x.value_eur))}</b><span>parts used, 12 months</span></div></div>
+    <p class="meta">${f1(x.profile.units_per_month)} units/month · irregularity (CV) ${x.profile.cv.toFixed(2)} · appliance age ${f1(x.profile.mean_age)} yrs, ${Math.round(x.profile.share_age6 * 100)}% aged 6+ · trend ${x.profile.trend_pct >= 0 ? "+" : ""}${Math.round(x.profile.trend_pct)}%</p>
+    <p class="meta">Typical parts: ${[...new Set(x.top_parts.map(sku => { const pp = PARTS.find(q => q.sku === sku); return pp ? `${pp.name} (${pp.cat.toLowerCase()})` : sku; }))].join(", ")}</p>
+    <p class="act"><b>Action:</b> ${esc(x.action)}</p></article>`).join("");
+  const ks = SEGML.scan.map(z => String(z.k)), hl = SEGML.scan.findIndex(z => z.k === SEGML.k);
+  lineChart($("cElbow"), { aria: "KMeans inertia by number of segments", labels: ks, tipLabels: ks.map(k => "k = " + k), series: [{ name: "Inertia", cls: "f-s1", cssVar: "--s1", values: SEGML.scan.map(z => z.inertia) }], fmt: v => nf.format(Math.round(v)), height: 210, hl, hlLabel: "k = " + SEGML.k + " chosen" });
+  lineChart($("cSil"), { aria: "Silhouette score by number of segments", labels: ks, tipLabels: ks.map(k => "k = " + k), series: [{ name: "Silhouette", cls: "f-s1", cssVar: "--s1", values: SEGML.scan.map(z => z.silhouette) }], fmt: v => v.toFixed(2), fmtTip: v => v.toFixed(3), height: 210, hl, hlLabel: "k = " + SEGML.k });
+  $("segReason").textContent = "Why k = " + SEGML.k + ": " + SEGML.k_reason;
+
+  const ci = name => SEGML.cols.indexOf(name);
+  const all = SEGML.rows.filter(row => C.inDep[row[0]] && C.inPart[row[1]]);
+  $("segPick").innerHTML = [[0, "All"]].concat(SEGML.summary.map(x => [x.id, x.name])).map(([id, t]) => `<button type="button" data-segpick="${id}" aria-pressed="${segPick === id}">${id ? `<span style="--segc:${SEG_COLOR[id]}"><span class="segdot"></span></span>` : ""}${esc(t)}<span class="n">${all.filter(row => !id || row[ci("segment_id")] === id).length}</span></button>`).join("");
+  const list = all.filter(row => !segPick || row[ci("segment_id")] === segPick).sort((a, b) => a[ci("segment_id")] - b[ci("segment_id")] || b[ci("value_eur")] - a[ci("value_eur")]);
+  $("segTbl").tHead.innerHTML = "<tr>" + ["Segment", "Depot", "Part", "Category", "Units, 12 mo", "Value €", "Units / mo", "CV", "Zero months", "Mean age", "Aged 6+", "Trend"].map((t, i) => `<th class="${i >= 4 ? "r" : ""}"><button type="button" tabindex="-1">${t}</button></th>`).join("") + "</tr>";
+  $("segTbl").tBodies[0].innerHTML = list.map(row => { const d = row[0], p = row[1]; return `<tr tabindex="0" data-open="${d * nP + p}"><td>${segLabel(row[ci("segment_id")])}</td><td>${esc(DEP[d].name)}</td><td><span class="mono">${esc(PARTS[p].sku)}</span> ${esc(PARTS[p].name)}</td><td>${esc(PARTS[p].cat)}</td><td class="r">${nf.format(row[ci("units_12m")])}</td><td class="r">${nf.format(row[ci("value_eur")])}</td><td class="r">${f1(Math.expm1(row[ci("log_mean_units")]))}</td><td class="r">${row[ci("cv")].toFixed(2)}</td><td class="r">${pct(row[ci("zero_share")], 0)}</td><td class="r">${f1(row[ci("mean_age")])}</td><td class="r">${pct(row[ci("share_age6")], 0)}</td><td class="r">${row[ci("trend")] >= 0 ? "+" : ""}${Math.round(Math.expm1(row[ci("trend")]) * 100)}%</td></tr>`; }).join("") || `<tr><td colspan="12" class="empty">No depot-parts in this selection.</td></tr>`;
+  $("segTblSub").textContent = `${list.length} depot-parts · ${SEGML.window[0]} to ${SEGML.window[1]} · country, depot and category filters apply · select a row to open its detail`;
+}
+
+const FEAT_NAME = { u_t: "Units this month", u_t1: "Units 1 month ago", u_t2: "Units 2 months ago", avg3: "3-month average", avg6: "6-month average", same_month_ly: "Same month last year", age3: "Avg appliance age (3 mo)", oow3: "Out-of-warranty share (3 mo)", target_moy: "Month of year (season)", category: "Appliance category", profile: "Failure profile", depot_size: "Depot size", unit_cost: "Unit cost", post_r2r: "After Aug 2026 flag" };
+const f2 = v => v == null ? "–" : v.toFixed(2);
+const miniTable = (head, rows, right) => `<table class="mini"><thead><tr>${head.map((h, i) => `<th class="${right.includes(i) ? "r" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${right.includes(i) ? "r" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+function renderModel() {
+  const MM = window.ML_DATA && window.ML_DATA.metrics && window.ML_DATA.metrics.test ? window.ML_DATA.metrics : null;
+  $("modelMissing").hidden = !!MM; $("modelWrap").hidden = !MM;
+  if (!MM) { $("modelMissing").innerHTML = MISSING; return; }
+  const o = MM.test.overall, fc = MM.flag_check.total, impv = 1 - o.model.mae / o.baseline_3m.mae;
+  $("mKpis").innerHTML = [
+    kpiCard({ lab: "Model error (MAE)", val: f2(o.model.mae), unit: "units", delta: `WAPE ${pct(o.model.wape)}`, def: "Held-out Aug – Oct 2026, per depot-part and month" }),
+    kpiCard({ lab: "Phase 1 rule error", val: f2(o.baseline_3m.mae), unit: "units", delta: `WAPE ${pct(o.baseline_3m.wape)}`, def: "Average of the last 3 months" }),
+    kpiCard({ lab: "Last-month rule error", val: f2(o.last_month.mae), unit: "units", delta: `WAPE ${pct(o.last_month.wape)}`, def: "Next month = this month" }),
+    kpiCard({ lab: "Improvement vs phase 1", val: Math.round(impv * 100) + "%", unit: "lower MAE", delta: MM.test.beats_baseline_3m ? "beats the 3-month average" : "does NOT beat the 3-month average", bad: !MM.test.beats_baseline_3m, def: "1 − model MAE ÷ rule MAE" }),
+    kpiCard({ lab: "Shelves caught, Jul – Sep", val: `${fc.ml_hits} <small>vs</small> ${fc.phase1_hits}`, delta: `false alarms ${fc.ml_false_alarms} vs ${fc.phase1_false_alarms}`, def: `ML vs rule; ${fc.runs_out_next_month} shelves emptied next month` }),
+    kpiCard({ lab: "Forecast " + mNextLong(nM - 1), val: nf.format(Math.round(MM.forecast.total_pred)), unit: "units", delta: `${mLong(nM - 1)} actual ${nf.format(MM.forecast.oct_actual)}`, def: "Final model, refit on all months" }),
+  ].join("");
+
+  const rows = MM.test.by_month.map(b => ({ label: mLong(M.indexOf(b.month)), values: [b.model.mae, b.baseline_3m.mae, b.last_month.mae] }))
+    .concat([{ label: "All 3 months", values: [o.model.mae, o.baseline_3m.mae, o.last_month.mae], labelCls: "strong" }]);
+  hbarChart($("cMae"), { aria: "MAE by test month", mode: "pair", series: [{ cls: "f-s3" }, { cls: "f-s2" }, { cls: "f-muted" }], rows: rows.map(r => ({ ...r, right: `${r.values[0] < r.values[1] ? "−" : "+"}${Math.abs(Math.round((1 - r.values[0] / r.values[1]) * 100))}% vs rule`, rightCls: r.values[0] < r.values[1] ? "" : "crit",
+    tip: { title: r.label, rows: [{ k: "Model", v: f2(r.values[0]) + " units", color: cssv("--s3") }, { k: "3-month average", v: f2(r.values[1]) + " units", color: cssv("--s2") }, { k: "Last month", v: f2(r.values[2]) + " units", color: cssv("--s-muted") }] } })), fmt: v => v.toFixed(1), labelW: 96, rowH: 54, rightW: 96 });
+
+  const T = ML.pred.totals, start = Math.max(0, nM - 10), idx = []; for (let i = start; i < nM; i++) idx.push(i);
+  const fcKey = Object.keys(T.forecast)[0], labels = idx.map(mShort).concat([mNextLong(nM - 1).replace(/ (\d\d)(\d\d)$/, " $2")]);
+  const at = (obj, i) => obj[M[i]] != null ? obj[M[i]] : null;
+  lineChart($("cTest"), { aria: "Actual vs predicted units per month", labels, tipLabels: idx.map(mLong).concat([mNextLong(nM - 1) + " (forecast)"]), height: 240, left: 44,
+    series: [{ name: "Actual", cls: "f-s1", cssVar: "--s1", values: idx.map(i => T.actual[i]).concat([null]) },
+             { name: "Model", cls: "f-s3", cssVar: "--s3", values: idx.map(i => at(T.pred, i)).concat([T.forecast[fcKey]]) },
+             { name: "3-month average", cls: "f-s2", cssVar: "--s2", values: idx.map(i => at(T.base3, i)).concat([null]) }],
+    fmt: v => nf.format(Math.round(v)), fmtTip: v => v == null ? "–" : nf.format(Math.round(v)) + " units", marker: D.r2rMonth - start, endLabel: false });
+  const oct = MM.test.by_month[MM.test.by_month.length - 1];
+  $("testHow").textContent = `Totals over all 136 depot-parts. The test months start in Aug 2026, when the right-to-repair step begins. The step is not in the training months, so the model cannot learn it: it under-predicts ${mLong(M.indexOf(oct.month))} (${nf.format(Math.round(oct.pred_units))} vs ${nf.format(oct.actual_units)} actual). The ${mNextLong(nM - 1)} point comes from the final model, refit on all months including the three post-step months.`;
+
+  const imp = MM.importance.filter(z => z.mae_increase != null);
+  hbarChart($("cImp"), { aria: "Permutation importance", rows: imp.map(z => ({ label: FEAT_NAME[z.feature] || z.feature, values: [Math.max(0, z.mae_increase)], right: `${z.mae_increase >= 0 ? "+" : "−"}${Math.abs(z.mae_increase).toFixed(2)}`, tip: { title: FEAT_NAME[z.feature] || z.feature, rows: [{ k: "MAE increase when shuffled", v: z.mae_increase.toFixed(3) + " units" }, { k: "Spread over 20 shuffles (sd)", v: z.std.toFixed(3) }] } })), series: [{ cls: "f-s3" }], fmt: v => v.toFixed(1), labelW: 180, rowH: 24, rightW: 56 });
+
+  const E = MM.errors, dir = E.direction;
+  $("mDir").innerHTML = `Over the 408 test cases the model under-predicted <b>${dir.under_n}</b> (by ${nf.format(Math.round(dir.under_units))} units in total) and over-predicted <b>${dir.over_n}</b> (by ${nf.format(Math.round(dir.over_units))}); ${dir.within_half_unit_n} were within half a unit. Net: ${dir.bias_units_total >= 0 ? "+" : ""}${nf.format(Math.round(dir.bias_units_total))} units vs ${dir.bias_baseline_3m_total >= 0 ? "+" : ""}${nf.format(Math.round(dir.bias_baseline_3m_total))} for the 3-month average.`;
+  const pname = sku => esc((PARTS.find(pp => pp.sku === sku) || { name: sku }).name);
+  $("mWorst").innerHTML = miniTable(["Depot · part", "Month", "Actual", "Model", "Rule"], E.worst.slice(0, 8).map(w => [`${esc(w.depot)} · <span class="mono">${esc(w.part)}</span>`, mShort(M.indexOf(w.month)), w.actual, f1(w.pred), f1(w.baseline_3m)]), [2, 3, 4]);
+  $("mByPart").innerHTML = miniTable(["Part", "MAE", "Rule", "Bias"], E.by_part.slice(0, 8).map(w => [`<span class="mono">${esc(w.part)}</span> ${pname(w.part)}`, f2(w.mae), f2(w.mae_baseline_3m), `${w.bias >= 0 ? "+" : ""}${f2(w.bias)}`]), [1, 2, 3]);
+  $("mByDepot").innerHTML = miniTable(["Depot", "Model", "Rule"], E.by_depot.map(w => [esc(w.depot), `<b>${f2(w.mae)}</b>`, f2(w.mae_baseline_3m)]), [1, 2]);
+  $("mByMonth").innerHTML = miniTable(["Month", "Model", "Rule", "Units: actual / model"], E.by_month.slice().sort((a, b) => a.month.localeCompare(b.month)).map(w => [mShort(M.indexOf(w.month)), `<b>${f2(w.mae)}</b>`, f2(w.mae_baseline_3m), `${nf.format(w.actual)} / ${nf.format(Math.round(w.pred))}`]), [1, 2, 3]);
+
+  const ex = MM.flag_check.ml_only_examples[0];
+  $("mFlags").innerHTML = miniTable(["Flag (cover < 1 month)", "Flagged", "Shelf emptied", "False alarms"], [
+    ["Phase 1 rule (3-month average)", fc.phase1_flagged, fc.phase1_hits, fc.phase1_false_alarms],
+    ["ML forecast", fc.ml_flagged, fc.ml_hits, fc.ml_false_alarms]], [1, 2, 3]) +
+    `<p class="how">"Shelf emptied" = next month's actual use ≥ the month-end stock, so without a delivery the depot would hit zero. ${fc.runs_out_next_month} depot-parts did so across Jul – Sep 2026. Only the ML flag caught ${fc.ml_only_hits}; only the rule caught ${fc.phase1_only_hits}. At this threshold the two flags are about equally good: the model's gain is a more accurate forecast, not many extra alarms.</p>` +
+    (ex ? `<div class="example"><b>Caught by ML, missed by the rule:</b> ${esc(ex.part_name)} (<span class="mono">${esc(ex.part)}</span>) in ${esc(ex.depot)}, end of ${mLong(M.indexOf(ex.to_month))}. ${ex.closing} units in stock. The 3-month average (${f1(ex.avg3)}/month) gave ${f1(ex.cover_phase1)} months of cover: Watch. The model forecast ${f1(ex.pred)} units, so ${f2(ex.cover_ml)} months: Critical. The next month used ${ex.actual_next} units, the whole shelf.</div>` : "");
+
+  const cv = MM.cv;
+  const BC = MM.builtin_check || [];
+  $("mBuiltCard").hidden = !BC.length;
+  const stCol = st => st === "found" ? "var(--s3)" : (st === "partly" || st === "too small") ? "var(--s2)" : "var(--muted)";
+  $("mBuilt").innerHTML = BC.length ? `<table class="mini"><thead><tr><th>Relationship</th><th>Built in</th><th>In the data</th><th>What the model shows</th><th>Result</th></tr></thead><tbody>${BC.map(c =>
+    `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.built)}</td><td>${esc(c.data)}</td><td>${esc(c.model)}</td><td style="white-space:nowrap;font-weight:600;color:${stCol(c.status)}">${esc(c.status[0].toUpperCase() + c.status.slice(1))}</td></tr>`).join("")}</tbody></table>
+    <p class="sub" style="margin-top:8px">The model picks up the large, stable effects (summer fridges, depot size, which parts fail at which age). The +8% washer effect is smaller than the month-to-month noise of about 6 units per depot-part. Age within one depot-part adds little because its usage history already reflects its installed base.</p>` : "";
+  $("mHow").innerHTML = [
+    `One row per depot-part and month t; the target is the units it used in month t + 1. ${nf.format(MM.n_train_rows)} training rows (targets ${MM.train_target_months[0]} to ${MM.train_target_months[1]}) and ${MM.n_test_rows} test rows (${MM.test_months.join(", ")}).`,
+    `The test months were set aside first and scored once, at the end. Features use only what is known at the end of month t: usage in t, t−1, t−2, the 3- and 6-month averages, appliance age and out-of-warranty share of the last 3 months, the target month, category, depot size, failure profile, unit cost. Nothing from month t + 1 (receipts, closing stock, backorders) is used.`,
+    `Tuning used TimeSeriesSplit inside the training months only (4 folds of 2 months, ${cv.validation_months[0]} to ${cv.validation_months[cv.validation_months.length - 1]}), across ${cv.n_configs} settings. Validation MAE: model ${f2(cv.best_mae)} vs 3-month average ${f2(cv.baseline_3m_mae)} vs last month ${f2(cv.last_month_mae)}.`,
+    `Predicting units directly (HistGradientBoosting, Poisson loss) scored ${f2(cv.best_by_mode.direct)} on validation and predicting the ratio to the 3-month average scored ${f2(cv.best_by_mode.ratio)}, so the ${MM.chosen.mode} version was kept. "Same month last year" did not help (${f2(cv.best_with_same_month_ly)} with vs ${f2(cv.best_without_same_month_ly)} without) and was left out.`,
+    `Limits: depot-part volumes are small (about 6 units a month), so random noise alone keeps WAPE near 30%. The right-to-repair step starts in the test months and the post-Aug-2026 flag is 0 in every training row, so the tested model cannot learn the step. The data is dummy data with these patterns built in.`,
+  ].map(t => `<li>${t}</li>`).join("");
+}
+
+/* ---------------- routing & update ---------------- */
+const PAGES = ["overview", "parts", "depots", "list", "segments", "model"];
+let page = "overview";
+function route() {
+  const h = location.hash.replace("#", "");
+  page = PAGES.includes(h) ? h : "overview";
+  PAGES.forEach(p => { $("page-" + p).hidden = p !== page; });
+  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.page === page ? "page" : "false"));
+  renderPage();
+}
+function renderPage() {
+  TIPS = []; hideTip();
+  if (page === "overview") renderOverview();
+  else if (page === "parts") renderParts();
+  else if (page === "depots") renderDepots();
+  else if (page === "list") renderList();
+  else if (page === "segments") renderSegments();
+  else renderModel();
+  if (openKey != null && !$("drawer").hidden) { if (C.rows.some(r => r.key === openKey)) openDetail(openKey); else closeDetail(); }
+}
+function update() { C = compute(getF()); renderHeader(); renderPage(); }
+el.country.addEventListener("change", () => { fillDepots(); update(); });
+["from", "to", "depot", "cat", "brand", "channel"].forEach(k => el[k].addEventListener("change", update));
+elBasis.addEventListener("change", update);
+$("reset").addEventListener("click", () => { setDefaults(); $("q").value = ""; seg = "all"; update(); });
+addEventListener("hashchange", route);
+let rz = 0, lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rz); rz = setTimeout(renderPage, 150); });
+C = compute(getF()); renderHeader(); route();
+})();
+</script>
+<!-- ===== Phase 3: agent chat panel. Talks to /api/chat on agent_server.py; the API key stays on the server. ===== -->
+<style>
+.ag-launch { position: fixed; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: 22px; background: var(--brand); color: #fff; font: 600 14px var(--font); cursor: pointer; box-shadow: 0 6px 18px rgb(0 0 0 / .22); }
+.ag-launch:hover { filter: brightness(1.06); }
+.ag-launch:focus-visible, .ag-panel button:focus-visible, .ag-panel textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ag-launch svg { width: 18px; height: 18px; }
+.ag-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); z-index: 50; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgb(0 0 0 / .16); }
+.ag-panel[hidden] { display: none; }
+.ag-head { display: flex; align-items: flex-start; gap: 10px; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 12px; background: var(--hd-bg); color: var(--hd-ink); border-bottom: 3px solid var(--brand); }
+.ag-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.ag-head p { margin: 2px 0 0; font-size: 12px; color: var(--hd-ink-2); }
+.ag-head .ag-x { margin-left: auto; background: transparent; border: 1px solid var(--hd-line); color: var(--hd-ink); border-radius: 7px; height: 30px; padding: 0 10px; cursor: pointer; font: 500 13px var(--font); }
+.ag-head .ag-new { white-space: nowrap; background: transparent; border: 1px solid var(--hd-line); color: var(--hd-ink); border-radius: 7px; height: 30px; padding: 0 10px; cursor: pointer; font: 500 13px var(--font); }
+.ag-log { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
+.ag-msg { max-width: 100%; font-size: 13.5px; line-height: 1.5; }
+.ag-msg.user { align-self: flex-end; max-width: 85%; background: var(--hd-bg); color: var(--hd-ink); padding: 8px 12px; border-radius: 12px 12px 3px 12px; white-space: pre-wrap; }
+.ag-msg.bot { background: var(--surface); border: 1px solid var(--line); border-radius: 12px 12px 12px 3px; padding: 10px 12px; }
+.ag-msg.bot p { margin: 0 0 6px; } .ag-msg.bot p:last-child { margin-bottom: 0; }
+.ag-msg.bot ul, .ag-msg.bot ol { margin: 4px 0 6px; padding-left: 18px; } .ag-msg.bot li { margin: 2px 0; }
+.ag-msg.bot table { border-collapse: collapse; margin: 6px 0; font-size: 12px; width: 100%; }
+.ag-msg.bot th, .ag-msg.bot td { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; vertical-align: top; }
+.ag-msg.bot th { color: var(--ink-2); font-weight: 600; background: var(--surface-2); }
+.ag-msg.bot td.n { font-family: var(--mono); text-align: right; white-space: nowrap; }
+.ag-msg.bot code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 0 3px; border-radius: 3px; }
+.ag-msg.err { border-color: var(--crit); background: var(--crit-bg); color: var(--crit-ink); }
+.ag-src { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 6px; font-size: 12px; color: var(--ink-2); }
+.ag-src summary { cursor: pointer; color: var(--accent-ink); font-weight: 500; }
+.ag-src ol { margin: 6px 0 0; padding-left: 18px; } .ag-src li { margin: 0 0 6px; }
+.ag-src .t { font-weight: 600; color: var(--ink); } .ag-src .i { font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-word; }
+.ag-src .e { color: var(--crit-ink); }
+.ag-typing { color: var(--muted); font-size: 13px; font-style: italic; }
+.ag-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ag-chips button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 5px 10px; font: 12.5px var(--font); cursor: pointer; text-align: left; }
+.ag-chips button:hover { border-color: var(--brand); }
+.ag-intro { font-size: 13px; color: var(--ink-2); }
+.ag-form { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--surface); }
+.ag-form textarea { flex: 1; resize: none; height: 44px; max-height: 120px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 13.5px var(--font); background: var(--surface); color: var(--ink); }
+.ag-form button { border: 0; border-radius: 8px; padding: 0 16px; background: var(--brand); color: #fff; font: 600 13.5px var(--font); cursor: pointer; }
+.ag-form button:disabled { opacity: .5; cursor: default; }
+</style>
+<button class="ag-launch" id="agLaunch" type="button" aria-controls="agPanel" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask the agent
+</button>
+<section class="ag-panel" id="agPanel" hidden aria-label="Planning assistant">
+  <div class="ag-head">
+    <div><h2>Planning assistant</h2><p>Answers only from this dashboard's data and models</p></div>
+    <button class="ag-new" id="agNew" type="button">New chat</button>
+    <button class="ag-x" id="agClose" type="button" aria-label="Close the assistant">Close</button>
+  </div>
+  <div class="ag-log" id="agLog" aria-live="polite"></div>
+  <form class="ag-form" id="agForm">
+    <textarea id="agInput" rows="1" placeholder="Ask about stock, cover, forecasts…" aria-label="Your question" maxlength="1500"></textarea>
+    <button type="submit" id="agSend">Send</button>
+  </form>
+</section>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const panel = $("agPanel"), log = $("agLog"), input = $("agInput"), send = $("agSend"), launch = $("agLaunch");
+  const SUGGEST = [
+    "Which parts will run out first at Madrid, based on predicted usage?",
+    "What usage does the model expect for the drain pump in Lyon next month?",
+    "Which parts have irregular demand, and how many months of cover do we hold for them?",
+    "What if out-of-warranty repairs of the Madrid dishwasher control board rose to 90%?",
+  ];
+  const TOOL_NAME = { rank_parts: "Ranked list of depot-parts", lookup_item: "One depot-part looked up",
+    what_if: "Phase 2 model run live (what-if)", forecast_summary: "Forecast totals", segments_info: "Phase 2 segments",
+    model_accuracy: "Model accuracy (test months)", history: "Phase 1 history", data_catalog: "What the data contains" };
+  let history = [], busy = false, online = null;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  function md(text) {   // small, safe markdown: paragraphs, lists, tables, bold, code (everything is escaped first)
+    const lines = text.split("\n"), out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (/^\s*\|.*\|\s*$/.test(l)) {
+        const rows = []; while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]); i--;
+        const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+        const body = rows.filter(r => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
+        const [h, ...rest] = body;
+        out.push("<table><thead><tr>" + cells(h).map(c => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>" +
+          rest.map(r => "<tr>" + cells(r).map(c => `<td${/^[−\-+]?[\d.,]+\s*%?$/.test(c) ? ' class="n"' : ""}>${inline(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>");
+      } else if (/^\s*[-*•]\s+/.test(l)) {
+        const items = []; while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*•]\s+/, "")); i--;
+        out.push("<ul>" + items.map(x => `<li>${inline(x)}</li>`).join("") + "</ul>");
+      } else if (/^\s*\d+[.)]\s+/.test(l)) {
+        const items = []; while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, "")); i--;
+        out.push("<ol>" + items.map(x => `<li>${inline(x)}</li>`).join("") + "</ol>");
+      } else if (/^#{1,4}\s+/.test(l)) out.push(`<p><strong>${inline(l.replace(/^#+\s+/, ""))}</strong></p>`);
+      else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+    }
+    return out.join("");
+  }
+  function sourcesHtml(src) {
+    if (!src || !src.length) return '<div class="ag-src">No tool was called for this answer, so it contains no numbers from the data.</div>';
+    return `<details class="ag-src"><summary>Where these numbers come from (${src.length} tool call${src.length > 1 ? "s" : ""})</summary><ol>` +
+      src.map(s => {
+        const args = Object.entries(s.input || {}).map(([k, v]) => `${k}=${Array.isArray(v) ? "[" + v.join(", ") + "]" : v}`).join(", ");
+        const err = s.preview && s.preview.error ? `<div class="e">Returned: ${esc(s.preview.error)}</div>` : "";
+        return `<li><span class="t">${esc(TOOL_NAME[s.tool] || s.tool)}</span> <span class="i">${esc(s.tool)}(${esc(args)})</span>${err}<div>${esc(s.source || "")}</div></li>`;
+      }).join("") + "</ol></details>";
+  }
+  function add(cls, html) { const d = document.createElement("div"); d.className = "ag-msg " + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  function intro() {
+    log.innerHTML = "";
+    const d = document.createElement("div"); d.className = "ag-intro";
+    d.innerHTML = "<p>Ask in plain language about stock, cover, forecasts and segments. The assistant gets every number by calling tools that read this dashboard's data and run the phase 2 model, and shows the source under each answer. Data: dummy data, Nov 2024 – Oct 2026; forecasts for Aug – Nov 2026.</p>";
+    const chips = document.createElement("div"); chips.className = "ag-chips";
+    SUGGEST.forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => ask(q); chips.appendChild(b); });
+    d.appendChild(chips); log.appendChild(d);
+  }
+  async function check() {
+    if (online !== null) return online;
+    if (location.protocol === "file:") return (online = false);
+    try { const r = await fetch("api/health", { cache: "no-store" }); const j = await r.json(); online = !!j.agent; }
+    catch (e) { online = false; }
+    return online;
+  }
+  async function ask(q) {
+    q = q.trim(); if (!q || busy) return;
+    input.value = ""; add("user", esc(q));
+    if (!(await check())) {
+      add("bot err", location.protocol === "file:"
+        ? "<p>The assistant needs its small server, because the API key must stay off this page. In this folder run <code>python3 agent_server.py</code> and open <code>http://localhost:8000</code>. The rest of the dashboard works offline as before.</p>"
+        : "<p>The assistant is not configured on this server (no API key). The rest of the dashboard works.</p>");
+      return;
+    }
+    history.push({ role: "user", content: q });
+    busy = true; send.disabled = true;
+    const wait = add("bot ag-typing", "Looking it up in the data…");
+    try {
+      const r = await fetch("api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-20) }) });
+      const j = await r.json(); wait.remove();
+      if (!r.ok) { history.pop(); add("bot err", `<p>${esc(j.error || "Something went wrong.")}</p>`); }
+      else { history.push({ role: "assistant", content: j.answer }); add("bot", md(j.answer) + sourcesHtml(j.sources)); }
+    } catch (e) { wait.remove(); history.pop(); add("bot err", "<p>Could not reach the assistant's server.</p>"); }
+    busy = false; send.disabled = false; input.focus();
+  }
+  function open(v) { panel.hidden = !v; launch.hidden = v; launch.setAttribute("aria-expanded", String(v)); if (v) { if (!log.children.length) intro(); input.focus(); } else launch.focus(); }
+  launch.onclick = () => open(true);
+  $("agClose").onclick = () => open(false);
+  $("agNew").onclick = () => { history = []; intro(); input.focus(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) open(false); });
+  $("agForm").addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
+  input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(input.value); } });
+})();
+</script>
+</body>
+</html>

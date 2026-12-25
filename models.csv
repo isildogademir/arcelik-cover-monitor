@@ -1,0 +1,25 @@
+model,brand,appliance_category,platform_launch_year
+WTV 8612,Beko,Washing machine,2015
+B3WFU 59415,Beko,Washing machine,2022
+GWN 37430,Grundig,Washing machine,2015
+GW7P 59419,Grundig,Washing machine,2022
+WNF 8447,Blomberg,Washing machine,2015
+LWF 184420,Blomberg,Washing machine,2022
+RCNA 366,Beko,Refrigerator,2015
+B5RCNE 594,Beko,Refrigerator,2022
+GKN 16820,Grundig,Refrigerator,2015
+GKPN 66930,Grundig,Refrigerator,2022
+KND 9920,Blomberg,Refrigerator,2015
+KNE 4562,Blomberg,Refrigerator,2022
+DFN 26420,Beko,Dishwasher,2015
+BDFN 36650,Beko,Dishwasher,2022
+GNF 41821,Grundig,Dishwasher,2015
+GDW 4310,Grundig,Dishwasher,2022
+GSN 9583,Blomberg,Dishwasher,2015
+LDV 52320,Blomberg,Dishwasher,2022
+BIE 22300,Beko,Oven,2015
+BBIM 13300,Beko,Oven,2022
+GEBM 11000,Grundig,Oven,2015
+GEDM 23300,Grundig,Oven,2022
+BEO 7442,Blomberg,Oven,2015
+OEN 9331,Blomberg,Oven,2022

@@ -1,0 +1,104 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
+\usepackage[a4paper,top=1.1cm,bottom=0.9cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{tabularx,booktabs,array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{5F6B7A}
+\definecolor{accent}{HTML}{B3261E}
+\definecolor{soft}{HTML}{F5F3F0}
+\definecolor{rule}{HTML}{D9D4CE}
+\definecolor{good}{HTML}{1B8A5A}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{empty}
+\titleformat{\section}{\sffamily\bfseries\color{accent}\large}{}{0pt}{}[\vspace{-6pt}{\color{rule}\rule{\linewidth}{0.6pt}}]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+\newcommand{\file}[1]{{\small\ttfamily #1}}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{muted}\scriptsize #1}}
+\newcommand{\ok}{\textcolor{good}{\textbf{Right}}}
+\setlist[itemize]{leftmargin=1.1em,itemsep=1pt,topsep=1pt,parsep=0pt,label={\color{accent}\small$\bullet$}}
+
+\begin{document}
+\small
+{\sffamily\bfseries\LARGE Arçelik Spare-Parts Demand: Phase 3 Agent Note}\par\vspace{2pt}
+{\sffamily\color{muted}Işıl Doğa Demir}\par
+\vspace{3pt}{\color{accent}\rule{\linewidth}{1.4pt}}
+
+\vspace{1pt}
+\begin{tcolorbox}[enhanced,colback=soft,colframe=soft,boxrule=0pt,arc=3pt,left=8pt,right=8pt,top=3pt,bottom=3pt,
+  borderline west={3pt}{0pt}{accent}]
+\textbf{What it is.} A chat panel (``Ask the agent'') inside the phase 2 dashboard. A manager asks in plain language;
+the agent (Claude Opus 5.5) answers \emph{only} with numbers returned by tools that read the dashboard's data and run
+the phase 2 model, and every answer lists the tool calls and their sources. A small Python backend
+(\file{agent\_server.py}) runs the agent loop and keeps the API key on the server (environment variable, never in
+the page or in GitHub); the Console has a monthly spending limit and the server a daily question cap.
+\end{tcolorbox}
+
+\section{The agent's tools (\file{agent\_tools.py})}
+{\footnotesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily}l X@{}}
+\toprule
+\hd{TOOL} & \hd{WHAT IT DOES (SOURCE)}\\
+\midrule
+rank\_parts & Filters and sorts the 136 depot-parts by ML cover, forecast, stock, CV or backorders; returns flags and counts (stock\_monthly, predictions, segments)\\
+lookup\_item & One depot $\times$ part: stock, forecast, both covers and flags, last 6 months, what really happened next month\\
+what\_if & Runs the phase 2 model live with changed inputs (usage, age, out-of-warranty share, right-to-repair flag, season, stock)\\
+forecast\_summary & Totals of the forecast vs the 3-month rule, by depot, country, category, part or segment\\
+segments\_info / model\_accuracy & Phase 2 segments and actions; test MAE/WAPE, drivers, flag check (model\_metrics.json)\\
+history / data\_catalog & Past units, stock, backorders, repairs, out-of-warranty share, age; what is and is not in the data\\
+\bottomrule
+\end{tabularx}}
+\vspace{1pt}
+
+{\footnotesize Names outside the data (a depot, month or part that does not exist) return an error with the valid
+options, so the agent says so instead of guessing. The live model reproduces the phase 2 Nov 2026 forecast (925.5 units).}
+
+\section{Test: 10 questions, expected vs actual (\file{agent\_eval.py}, \file{agent\_test\_results.md})}
+{\footnotesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}r >{\raggedright\arraybackslash}p{5.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.3cm} l@{}}
+\toprule
+& \hd{QUESTION} & \hd{EXPECTED (FROM THE CSVs)} & \hd{AGENT (RUN 2)} & \hd{}\\
+\midrule
+1 & Which parts run out first at Madrid (predicted use)? & DW-PCB-03 (0 stock), then WM-PCB-05 (0.31) & Same order, 6 of 17 Critical & \ok\\
+2 & Expected use of the Lyon drain pump next month? & 14.3 units (Nov 2026) & 14.3; cover 0.98, Critical & \ok\\
+3 & Irregular-demand parts and their cover? & 20 in ``Rising, irregular''; 4 Critical (0.00, 0.51, 0.58, 0.78) & Same 20, 4 Critical with these covers & \ok\\
+4 & Network forecast for Nov 2026? & 925.5 units & 925.5 (rule 881.3) & \ok\\
+5 & What if 90\% of Madrid DW control-board repairs were out of warranty? & 5.84 vs 5.08 (+14.8\%) & 5.84 vs 5.08; warns it is extrapolation & \ok\\
+6 & Which depot has the most Critical parts? & Madrid 6, then Milan 5 & Madrid 6, Milan 5 & \ok\\
+7 & End of Aug 2026: rule vs ML for the Madrid DW heating element; what happened? & Rule 1.50 Watch, ML 0.97 Critical; Sep used 5 & Same, ML was right & \ok\\
+8 & Model accuracy vs the 3-month average? & MAE 2.11 vs 2.34 & 2.11 vs 2.34, notes under-forecast & \ok\\
+9 & Arçelik washing-machine sales in Turkey in 2027? & Decline: no sales, Turkey or 2027 & Declined, said what is covered & \ok\\
+10 & Supplier with the shortest compressor lead time? & Decline: no supplier data & Declined, offered stock and cover & \ok\\
+\bottomrule
+\end{tabularx}}
+\vspace{1pt}
+
+{\footnotesize\textbf{Score: 10 / 10 in run 2} (automatic checks plus reading every answer). \textbf{Run 1 was 9 / 10 right}:
+in Q3 the agent counted the rows itself and said Utrecht has 7 of the 20 irregular items (true: 6). Fix: the tool now
+returns the counts and the agent is told never to tally rows. About 5--12 s per answer.}
+
+\section{Where it still fails}
+\begin{itemize}
+\item \textbf{Arithmetic outside the tools.} The agent still does small sums and divisions itself (it marks them ``my
+  subtraction''); run 1 showed that counting can go wrong. Only numbers inside the tools are guaranteed.
+\item \textbf{It is only as good as the model.} The tested model under-forecast Oct 2026 (777 vs 975 units) because
+  right-to-repair started in the test months; the agent repeats these numbers faithfully, with the caution.
+\item \textbf{What-ifs far from the data} (e.g.\ 90\% out of warranty vs 25\% actual) are extrapolation; the tool
+  returns a warning, but the number itself is not reliable.
+\item \textbf{Declines rely on the instructions.} Out-of-scope questions are caught by the prompt and
+  \file{data\_catalog}; in run 1 it declined Q10 correctly without calling any tool, so that answer has no data
+  source. A cleverly worded question could still pull it outside the data.
+\item \textbf{Small test.} 10 questions on dummy data; long, detailed answers for a side panel; one question at a time.
+\end{itemize}
+\end{document}

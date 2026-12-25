@@ -1,0 +1,18 @@
+part_sku,part_name,appliance_category,unit_cost_eur,failure_profile
+WM-PMP-01,Drain pump,Washing machine,38,wear
+WM-GSK-02,Door gasket,Washing machine,45,wear
+WM-BRG-03,Drum bearing kit,Washing machine,62,late
+WM-LCK-04,Door lock,Washing machine,24,flat
+WM-PCB-05,Main control board,Washing machine,145,early
+RF-CMP-01,Compressor,Refrigerator,210,late
+RF-FAN-02,Evaporator fan,Refrigerator,34,mid
+RF-NTC-03,Temperature sensor,Refrigerator,18,flat
+RF-GSK-04,Door gasket,Refrigerator,40,wear
+DW-CPM-01,Circulation pump,Dishwasher,95,mid
+DW-HTR-02,Heating element,Dishwasher,58,wear
+DW-PCB-03,Control board,Dishwasher,130,early
+DW-INV-04,Inlet valve,Dishwasher,22,flat
+OV-HTR-01,Heating element,Oven,42,wear
+OV-FAN-02,Convection fan motor,Oven,48,mid
+OV-HNG-03,Door hinge set,Oven,19,wear
+OV-THS-04,Thermostat,Oven,27,flat

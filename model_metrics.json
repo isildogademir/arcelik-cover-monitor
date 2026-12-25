@@ -1,0 +1,823 @@
+{
+  "target": "units issued per depot x part in month t+1",
+  "test_months": [
+    "2026-08",
+    "2026-09",
+    "2026-10"
+  ],
+  "train_target_months": [
+    "2025-05",
+    "2026-07"
+  ],
+  "n_train_rows": 2040,
+  "n_test_rows": 408,
+  "features": [
+    "u_t",
+    "u_t1",
+    "u_t2",
+    "avg3",
+    "avg6",
+    "age3",
+    "oow3",
+    "target_moy",
+    "category",
+    "profile",
+    "depot_size",
+    "unit_cost",
+    "post_r2r"
+  ],
+  "chosen": {
+    "mode": "direct",
+    "learning_rate": 0.03,
+    "max_leaf_nodes": 7,
+    "min_samples_leaf": 80,
+    "max_iter": 400
+  },
+  "chosen_uses_same_month_ly": false,
+  "cv": {
+    "validation_months": [
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07"
+    ],
+    "best_mae": 2.04,
+    "baseline_3m_mae": 2.227,
+    "last_month_mae": 2.722,
+    "best_by_mode": {
+      "direct": 2.04,
+      "ratio": 2.054
+    },
+    "best_with_same_month_ly": 2.053,
+    "best_without_same_month_ly": 2.04,
+    "n_configs": 64
+  },
+  "test": {
+    "overall": {
+      "model": {
+        "mae": 2.107,
+        "wape": 0.3251
+      },
+      "baseline_3m": {
+        "mae": 2.337,
+        "wape": 0.3606
+      },
+      "last_month": {
+        "mae": 2.642,
+        "wape": 0.4077
+      },
+      "actual_units": 2644,
+      "pred_units": 2419.3,
+      "base3_units": 2581.3,
+      "n": 408
+    },
+    "by_month": [
+      {
+        "month": "2026-08",
+        "model": {
+          "mae": 2.066,
+          "wape": 0.3419
+        },
+        "baseline_3m": {
+          "mae": 2.189,
+          "wape": 0.3621
+        },
+        "last_month": {
+          "mae": 2.551,
+          "wape": 0.4221
+        },
+        "actual_units": 822,
+        "pred_units": 861.0,
+        "base3_units": 871.7,
+        "n": 136
+      },
+      {
+        "month": "2026-09",
+        "model": {
+          "mae": 1.949,
+          "wape": 0.313
+        },
+        "baseline_3m": {
+          "mae": 2.485,
+          "wape": 0.3991
+        },
+        "last_month": {
+          "mae": 2.64,
+          "wape": 0.4238
+        },
+        "actual_units": 847,
+        "pred_units": 781.6,
+        "base3_units": 863.7,
+        "n": 136
+      },
+      {
+        "month": "2026-10",
+        "model": {
+          "mae": 2.305,
+          "wape": 0.3215
+        },
+        "baseline_3m": {
+          "mae": 2.336,
+          "wape": 0.3258
+        },
+        "last_month": {
+          "mae": 2.735,
+          "wape": 0.3815
+        },
+        "actual_units": 975,
+        "pred_units": 776.7,
+        "base3_units": 846.0,
+        "n": 136
+      }
+    ],
+    "beats_baseline_3m": true
+  },
+  "importance": [
+    {
+      "feature": "avg6",
+      "mae_increase": 0.546,
+      "std": 0.056
+    },
+    {
+      "feature": "depot_size",
+      "mae_increase": 0.379,
+      "std": 0.036
+    },
+    {
+      "feature": "category",
+      "mae_increase": 0.29,
+      "std": 0.05
+    },
+    {
+      "feature": "profile",
+      "mae_increase": 0.122,
+      "std": 0.027
+    },
+    {
+      "feature": "target_moy",
+      "mae_increase": 0.026,
+      "std": 0.023
+    },
+    {
+      "feature": "unit_cost",
+      "mae_increase": 0.017,
+      "std": 0.011
+    },
+    {
+      "feature": "oow3",
+      "mae_increase": 0.011,
+      "std": 0.004
+    },
+    {
+      "feature": "u_t1",
+      "mae_increase": 0.003,
+      "std": 0.009
+    },
+    {
+      "feature": "u_t2",
+      "mae_increase": 0.003,
+      "std": 0.007
+    },
+    {
+      "feature": "post_r2r",
+      "mae_increase": 0.0,
+      "std": 0.0
+    },
+    {
+      "feature": "age3",
+      "mae_increase": -0.001,
+      "std": 0.01
+    },
+    {
+      "feature": "u_t",
+      "mae_increase": -0.002,
+      "std": 0.004
+    },
+    {
+      "feature": "avg3",
+      "mae_increase": -0.01,
+      "std": 0.006
+    }
+  ],
+  "errors": {
+    "by_part": [
+      {
+        "part": "WM-LCK-04",
+        "actual": 239,
+        "pred": 213.9,
+        "mae": 3.018,
+        "mae_baseline_3m": 3.542,
+        "bias": -1.045
+      },
+      {
+        "part": "WM-PMP-01",
+        "actual": 224,
+        "pred": 201.1,
+        "mae": 2.838,
+        "mae_baseline_3m": 2.986,
+        "bias": -0.954
+      },
+      {
+        "part": "WM-GSK-02",
+        "actual": 235,
+        "pred": 193.1,
+        "mae": 2.742,
+        "mae_baseline_3m": 2.708,
+        "bias": -1.745
+      },
+      {
+        "part": "DW-CPM-01",
+        "actual": 146,
+        "pred": 107.1,
+        "mae": 2.392,
+        "mae_baseline_3m": 2.306,
+        "bias": -1.619
+      },
+      {
+        "part": "RF-NTC-03",
+        "actual": 240,
+        "pred": 219.9,
+        "mae": 2.25,
+        "mae_baseline_3m": 3.0,
+        "bias": -0.836
+      },
+      {
+        "part": "OV-THS-04",
+        "actual": 105,
+        "pred": 102.9,
+        "mae": 2.219,
+        "mae_baseline_3m": 1.986,
+        "bias": -0.087
+      },
+      {
+        "part": "OV-FAN-02",
+        "actual": 108,
+        "pred": 90.6,
+        "mae": 2.167,
+        "mae_baseline_3m": 2.278,
+        "bias": -0.727
+      },
+      {
+        "part": "RF-GSK-04",
+        "actual": 213,
+        "pred": 204.2,
+        "mae": 2.065,
+        "mae_baseline_3m": 3.125,
+        "bias": -0.368
+      },
+      {
+        "part": "OV-HNG-03",
+        "actual": 109,
+        "pred": 103.6,
+        "mae": 1.995,
+        "mae_baseline_3m": 1.833,
+        "bias": -0.224
+      },
+      {
+        "part": "RF-CMP-01",
+        "actual": 108,
+        "pred": 81.3,
+        "mae": 1.991,
+        "mae_baseline_3m": 1.764,
+        "bias": -1.113
+      },
+      {
+        "part": "WM-PCB-05",
+        "actual": 166,
+        "pred": 164.4,
+        "mae": 1.983,
+        "mae_baseline_3m": 2.444,
+        "bias": -0.067
+      },
+      {
+        "part": "DW-HTR-02",
+        "actual": 138,
+        "pred": 122.2,
+        "mae": 1.937,
+        "mae_baseline_3m": 2.028,
+        "bias": -0.66
+      },
+      {
+        "part": "RF-FAN-02",
+        "actual": 177,
+        "pred": 195.8,
+        "mae": 1.907,
+        "mae_baseline_3m": 2.514,
+        "bias": 0.783
+      },
+      {
+        "part": "DW-INV-04",
+        "actual": 165,
+        "pred": 139.0,
+        "mae": 1.842,
+        "mae_baseline_3m": 2.292,
+        "bias": -1.082
+      },
+      {
+        "part": "OV-HTR-01",
+        "actual": 103,
+        "pred": 99.0,
+        "mae": 1.775,
+        "mae_baseline_3m": 1.792,
+        "bias": -0.168
+      },
+      {
+        "part": "DW-PCB-03",
+        "actual": 107,
+        "pred": 107.2,
+        "mae": 1.552,
+        "mae_baseline_3m": 1.986,
+        "bias": 0.01
+      },
+      {
+        "part": "WM-BRG-03",
+        "actual": 61,
+        "pred": 74.0,
+        "mae": 1.141,
+        "mae_baseline_3m": 1.139,
+        "bias": 0.542
+      }
+    ],
+    "by_depot": [
+      {
+        "depot": "Lyon",
+        "actual": 498,
+        "pred": 432.5,
+        "mae": 2.513,
+        "mae_baseline_3m": 2.908,
+        "bias": -1.284
+      },
+      {
+        "depot": "Utrecht",
+        "actual": 272,
+        "pred": 212.4,
+        "mae": 2.278,
+        "mae_baseline_3m": 2.373,
+        "bias": -1.168
+      },
+      {
+        "depot": "Munich",
+        "actual": 391,
+        "pred": 342.3,
+        "mae": 2.234,
+        "mae_baseline_3m": 2.575,
+        "bias": -0.954
+      },
+      {
+        "depot": "Madrid",
+        "actual": 333,
+        "pred": 303.6,
+        "mae": 2.229,
+        "mae_baseline_3m": 2.34,
+        "bias": -0.577
+      },
+      {
+        "depot": "Hamburg",
+        "actual": 429,
+        "pred": 403.0,
+        "mae": 2.196,
+        "mae_baseline_3m": 2.458,
+        "bias": -0.51
+      },
+      {
+        "depot": "Poznań",
+        "actual": 207,
+        "pred": 221.1,
+        "mae": 1.966,
+        "mae_baseline_3m": 2.105,
+        "bias": 0.276
+      },
+      {
+        "depot": "Milan",
+        "actual": 320,
+        "pred": 329.1,
+        "mae": 1.963,
+        "mae_baseline_3m": 2.379,
+        "bias": 0.179
+      },
+      {
+        "depot": "Antwerp",
+        "actual": 194,
+        "pred": 175.3,
+        "mae": 1.475,
+        "mae_baseline_3m": 1.556,
+        "bias": -0.367
+      }
+    ],
+    "by_month": [
+      {
+        "month": "2026-10",
+        "actual": 975,
+        "pred": 776.7,
+        "mae": 2.305,
+        "mae_baseline_3m": 2.336,
+        "bias": -1.458
+      },
+      {
+        "month": "2026-08",
+        "actual": 822,
+        "pred": 861.0,
+        "mae": 2.066,
+        "mae_baseline_3m": 2.189,
+        "bias": 0.287
+      },
+      {
+        "month": "2026-09",
+        "actual": 847,
+        "pred": 781.6,
+        "mae": 1.949,
+        "mae_baseline_3m": 2.485,
+        "bias": -0.481
+      }
+    ],
+    "worst": [
+      {
+        "depot": "Lyon",
+        "part": "RF-NTC-03",
+        "month": "2026-10",
+        "actual": 21,
+        "pred": 11.1,
+        "baseline_3m": 14.0,
+        "error": -9.9
+      },
+      {
+        "depot": "Lyon",
+        "part": "WM-PMP-01",
+        "month": "2026-10",
+        "actual": 21,
+        "pred": 12.0,
+        "baseline_3m": 10.7,
+        "error": -9.0
+      },
+      {
+        "depot": "Munich",
+        "part": "WM-LCK-04",
+        "month": "2026-10",
+        "actual": 17,
+        "pred": 9.2,
+        "baseline_3m": 9.3,
+        "error": -7.8
+      },
+      {
+        "depot": "Madrid",
+        "part": "RF-NTC-03",
+        "month": "2026-10",
+        "actual": 16,
+        "pred": 8.2,
+        "baseline_3m": 9.7,
+        "error": -7.8
+      },
+      {
+        "depot": "Madrid",
+        "part": "WM-PMP-01",
+        "month": "2026-08",
+        "actual": 16,
+        "pred": 8.2,
+        "baseline_3m": 7.7,
+        "error": -7.8
+      },
+      {
+        "depot": "Munich",
+        "part": "OV-HNG-03",
+        "month": "2026-10",
+        "actual": 12,
+        "pred": 4.5,
+        "baseline_3m": 4.3,
+        "error": -7.5
+      },
+      {
+        "depot": "Lyon",
+        "part": "DW-CPM-01",
+        "month": "2026-10",
+        "actual": 14,
+        "pred": 6.6,
+        "baseline_3m": 7.7,
+        "error": -7.4
+      },
+      {
+        "depot": "Madrid",
+        "part": "WM-LCK-04",
+        "month": "2026-08",
+        "actual": 2,
+        "pred": 9.1,
+        "baseline_3m": 6.0,
+        "error": 7.1
+      },
+      {
+        "depot": "Munich",
+        "part": "WM-GSK-02",
+        "month": "2026-10",
+        "actual": 16,
+        "pred": 9.0,
+        "baseline_3m": 9.0,
+        "error": -7.0
+      },
+      {
+        "depot": "Utrecht",
+        "part": "WM-LCK-04",
+        "month": "2026-09",
+        "actual": 13,
+        "pred": 6.1,
+        "baseline_3m": 6.0,
+        "error": -6.9
+      },
+      {
+        "depot": "Hamburg",
+        "part": "DW-CPM-01",
+        "month": "2026-09",
+        "actual": 13,
+        "pred": 6.1,
+        "baseline_3m": 8.7,
+        "error": -6.9
+      },
+      {
+        "depot": "Madrid",
+        "part": "WM-PMP-01",
+        "month": "2026-09",
+        "actual": 16,
+        "pred": 9.3,
+        "baseline_3m": 10.0,
+        "error": -6.7
+      }
+    ],
+    "direction": {
+      "under_n": 190,
+      "under_units": 536.7,
+      "over_n": 159,
+      "over_units": 306.8,
+      "within_half_unit_n": 59,
+      "bias_units_total": -224.7,
+      "bias_baseline_3m_total": -62.7
+    }
+  },
+  "flag_check": {
+    "by_month": [
+      {
+        "to_month": "2026-07",
+        "runs_out_next_month": 22,
+        "phase1_flagged": 17,
+        "phase1_hits": 14,
+        "phase1_false_alarms": 3,
+        "ml_flagged": 17,
+        "ml_hits": 14,
+        "ml_false_alarms": 3,
+        "ml_only_hits": 0,
+        "phase1_only_hits": 0
+      },
+      {
+        "to_month": "2026-08",
+        "runs_out_next_month": 21,
+        "phase1_flagged": 14,
+        "phase1_hits": 11,
+        "phase1_false_alarms": 3,
+        "ml_flagged": 14,
+        "ml_hits": 12,
+        "ml_false_alarms": 2,
+        "ml_only_hits": 1,
+        "phase1_only_hits": 0
+      },
+      {
+        "to_month": "2026-09",
+        "runs_out_next_month": 29,
+        "phase1_flagged": 18,
+        "phase1_hits": 16,
+        "phase1_false_alarms": 2,
+        "ml_flagged": 16,
+        "ml_hits": 14,
+        "ml_false_alarms": 2,
+        "ml_only_hits": 0,
+        "phase1_only_hits": 2
+      }
+    ],
+    "total": {
+      "runs_out_next_month": 72,
+      "phase1_flagged": 49,
+      "phase1_hits": 41,
+      "phase1_false_alarms": 8,
+      "ml_flagged": 47,
+      "ml_hits": 40,
+      "ml_false_alarms": 7,
+      "ml_only_hits": 1,
+      "phase1_only_hits": 2
+    },
+    "ml_only_examples": [
+      {
+        "to_month": "2026-08",
+        "depot": "Madrid",
+        "part": "DW-HTR-02",
+        "part_name": "Heating element",
+        "closing": 5,
+        "avg3": 3.33,
+        "pred": 5.15,
+        "actual_next": 5,
+        "cover_phase1": 1.5,
+        "cover_ml": 0.97,
+        "gap": 0.0
+      }
+    ]
+  },
+  "forecast": {
+    "month": "2026-11",
+    "total_pred": 925.5,
+    "total_avg3": 881.3,
+    "oct_actual": 975
+  },
+  "segments": {
+    "window": [
+      "2025-11",
+      "2026-10"
+    ],
+    "features": [
+      "log_mean_units",
+      "cv",
+      "zero_share",
+      "mean_age",
+      "share_age6",
+      "trend"
+    ],
+    "scan": [
+      {
+        "k": 2,
+        "inertia": 574.02,
+        "silhouette": 0.3131
+      },
+      {
+        "k": 3,
+        "inertia": 437.91,
+        "silhouette": 0.2679
+      },
+      {
+        "k": 4,
+        "inertia": 369.96,
+        "silhouette": 0.2811
+      },
+      {
+        "k": 5,
+        "inertia": 319.14,
+        "silhouette": 0.2444
+      },
+      {
+        "k": 6,
+        "inertia": 280.94,
+        "silhouette": 0.2519
+      },
+      {
+        "k": 7,
+        "inertia": 250.24,
+        "silhouette": 0.2585
+      },
+      {
+        "k": 8,
+        "inertia": 229.33,
+        "silhouette": 0.257
+      }
+    ],
+    "k": 4,
+    "k_reason": "Silhouette is highest at k = 2 (0.31), but two groups only split slow, irregular movers from fast, steady ones and hide the parts whose demand is rising. k = 4 is a local silhouette peak (0.28, above k = 3 at 0.27 and k = 5 at 0.24) and the point where the elbow flattens (inertia falls 136, then 68, then only 51). Its four groups need four different stocking actions, which a planner can act on, so k = 4 is used.",
+    "summary": [
+      {
+        "id": 1,
+        "name": "Core wear parts",
+        "action": "Replenish automatically from the ML forecast with about 2 months of cover: high, steady demand from ageing appliances, the group most exposed to the right-to-repair rise.",
+        "tag": "high, steady, ageing fleet",
+        "size": 54,
+        "value_eur": 219857.0,
+        "profile": {
+          "units_per_month": 6.19,
+          "cv": 0.384,
+          "zero_share": 0.0,
+          "mean_age": 5.06,
+          "share_age6": 0.366,
+          "trend_pct": 2.0
+        },
+        "top_parts": [
+          "RF-GSK-04",
+          "WM-PMP-01",
+          "WM-GSK-02",
+          "DW-HTR-02"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "High-volume young-fleet parts",
+        "action": "Keep cover at 1.5-2 months and avoid over-ordering: demand is high but steady to easing, coming from young appliances (sensors, locks, boards, fans).",
+        "tag": "high, steady, young appliances",
+        "size": 48,
+        "value_eur": 243433.0,
+        "profile": {
+          "units_per_month": 7.43,
+          "cv": 0.347,
+          "zero_share": 0.0,
+          "mean_age": 3.02,
+          "share_age6": 0.152,
+          "trend_pct": -8.7
+        },
+        "top_parts": [
+          "RF-NTC-03",
+          "WM-LCK-04",
+          "RF-FAN-02",
+          "WM-PCB-05"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Rising, irregular parts",
+        "action": "Raise the cover target now and review monthly: demand is up sharply and uneven, and some of these parts (dishwasher control board) also face short supply, so expedite open orders.",
+        "tag": "demand rising",
+        "size": 20,
+        "value_eur": 51841.0,
+        "profile": {
+          "units_per_month": 3.61,
+          "cv": 0.559,
+          "zero_share": 0.021,
+          "mean_age": 3.27,
+          "share_age6": 0.177,
+          "trend_pct": 34.2
+        },
+        "top_parts": [
+          "OV-THS-04",
+          "OV-FAN-02",
+          "DW-PCB-03",
+          "WM-GSK-02"
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Slow parts for old appliances",
+        "action": "Pool stock between nearby depots and order in small lots, keeping a minimum of 1-2 units: demand is low and lumpy, from appliances 6+ years old (compressors, bearings), and will grow with out-of-warranty repairs.",
+        "tag": "low, lumpy, old appliances",
+        "size": 14,
+        "value_eur": 47430.0,
+        "profile": {
+          "units_per_month": 2.69,
+          "cv": 0.616,
+          "zero_share": 0.107,
+          "mean_age": 5.62,
+          "share_age6": 0.438,
+          "trend_pct": 2.1
+        },
+        "top_parts": [
+          "RF-CMP-01",
+          "DW-HTR-02",
+          "WM-BRG-03",
+          "OV-HTR-01"
+        ]
+      }
+    ]
+  },
+  "builtin_check": [
+    {
+      "name": "Fridge repairs rise in summer",
+      "built": "+28% in Jun-Aug",
+      "data": "+33% in Jun-Aug",
+      "model": "+17% in Jun-Aug",
+      "status": "found"
+    },
+    {
+      "name": "Washer repairs rise in winter",
+      "built": "+8% in Dec-Feb",
+      "data": "+3% in Dec-Feb",
+      "model": "+1% in Dec-Feb",
+      "status": "too small"
+    },
+    {
+      "name": "Bigger depots use more parts",
+      "built": "Lyon 118 vs Antwerp 44 repairs/month (2.7x)",
+      "data": "2.7x the units",
+      "model": "1.7x the units from depot size alone (the rest is in its usage history)",
+      "status": "found"
+    },
+    {
+      "name": "Wear and late parts fail on older appliances, boards on young ones",
+      "built": "use rises with age for wear and late parts, falls for boards",
+      "data": "mean age at repair: late 5.8, wear 4.8, boards 2.2 yrs",
+      "model": "segments split on it: 91% of the two older-appliance segments are wear or late parts; 71% of the young-fleet segment are boards or flat-rate parts",
+      "status": "found"
+    },
+    {
+      "name": "Older installed base, more wear-part use (within one depot-part)",
+      "built": "wear-part use rises with appliance age",
+      "data": "already inside each depot-part's usage level",
+      "model": "+1% when the 3-month mean age goes from 2.9 to 5.0 yrs",
+      "status": "not found"
+    },
+    {
+      "name": "Right-to-repair step from Aug 2026",
+      "built": "volume +5%, +10%, +15% in Aug, Sep, Oct 2026; more out-of-warranty repairs",
+      "data": "year-on-year growth +8% before (May-Jul) and +15% after (Aug-Oct)",
+      "model": "cannot be learned: the step starts in the test months, so the flag is 0 in every training row",
+      "status": "not testable"
+    },
+    {
+      "name": "GDW 4310 has extra control-board failures",
+      "built": "4x the board failure weight",
+      "data": "boards are 52% of GDW 4310 repair lines vs 30% on other current dishwashers",
+      "model": "not a model input (forecasts are per depot x part, not per appliance model); it shows up only in the board's usage level",
+      "status": "not a model input"
+    }
+  ]
+}
