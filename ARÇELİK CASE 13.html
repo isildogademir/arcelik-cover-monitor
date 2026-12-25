@@ -1242,6 +1242,7 @@ C = compute(getF()); renderHeader(); route();
 .ag-msg.bot th { color: var(--ink-2); font-weight: 600; background: var(--surface-2); }
 .ag-msg.bot td.n { font-family: var(--mono); text-align: right; white-space: nowrap; }
 .ag-msg.bot code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 0 3px; border-radius: 3px; }
+.ag-msg.err a { color: inherit; font-weight: 600; }
 .ag-msg.err { border-color: var(--crit); background: var(--crit-bg); color: var(--crit-ink); }
 .ag-src { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 6px; font-size: 12px; color: var(--ink-2); }
 .ag-src summary { cursor: pointer; color: var(--accent-ink); font-weight: 500; }
@@ -1341,7 +1342,7 @@ C = compute(getF()); renderHeader(); route();
     input.value = ""; add("user", esc(q));
     if (!(await check())) {
       add("bot err", location.protocol === "file:"
-        ? "<p>The assistant needs its small server, because the API key must stay off this page. In this folder run <code>python3 agent_server.py</code> and open <code>http://localhost:8000</code>. The rest of the dashboard works offline as before.</p>"
+        ? '<p>This copy was opened from your computer, so the assistant cannot run here: it needs its server, which keeps the API key off this page. Use the live dashboard: <a href="https://arcelik-cover-monitor.onrender.com" target="_blank" rel="noopener">arcelik-cover-monitor.onrender.com</a> (or run <code>python3 agent_server.py</code> in this folder and open <code>http://localhost:8000</code>). The rest of this copy works offline as before.</p>'
         : "<p>The assistant is not configured on this server (no API key). The rest of the dashboard works.</p>");
       return;
     }
