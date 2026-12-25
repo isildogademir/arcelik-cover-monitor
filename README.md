@@ -12,6 +12,9 @@ Double-click `ARÇELİK CASE 13.html`. It needs `data.js` (phase 1 data) and `ml
 
 ## Run the agent (phase 3)
 
+Live version: https://arcelik-cover-monitor.onrender.com (Render free plan; the first visit after a quiet period takes about 30 seconds to wake up).
+
+
 ```bash
 pip3 install -r requirements.txt
 cp .env.example .env          # then put your key after ANTHROPIC_API_KEY=
