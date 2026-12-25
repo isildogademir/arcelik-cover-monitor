@@ -1325,7 +1325,7 @@ C = compute(getF()); renderHeader(); route();
   function intro() {
     log.innerHTML = "";
     const d = document.createElement("div"); d.className = "ag-intro";
-    d.innerHTML = "<p>Ask in plain language about stock, cover, forecasts and segments. The assistant gets every number by calling tools that read this dashboard's data and run the phase 2 model, and shows the source under each answer. Data: dummy data, Nov 2024 – Oct 2026; forecasts for Aug – Nov 2026.</p>";
+    d.innerHTML = "<p>Ask about stock, cover or next month's demand for any depot or part. Every number comes from this dashboard's data and forecast model, and the source is shown under each answer.</p><p>Data runs from Nov 2024 to Oct 2026, with forecasts up to Nov 2026. Try one of these:</p>";
     const chips = document.createElement("div"); chips.className = "ag-chips";
     SUGGEST.forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => ask(q); chips.appendChild(b); });
     d.appendChild(chips); log.appendChild(d);
